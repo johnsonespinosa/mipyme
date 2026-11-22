@@ -28,7 +28,10 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerWithUi();
 
-    app.ApplyMigrations();
+    // TODO: US-15/US-16 — descomentar cuando las configuraciones EF Core estén implementadas.
+    // Actualmente comentado porque Product constructor parameters no coinciden con propiedades,
+    // lo que rompe el model builder sin configuración explícita (NotImplementedException en configs).
+    // app.ApplyMigrations();
 }
 
 app.MapHealthChecks("health", new HealthCheckOptions
@@ -47,8 +50,6 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 
 app.UseAuthorization();
-
-app.MapControllers();
 
 await app.RunAsync();
 

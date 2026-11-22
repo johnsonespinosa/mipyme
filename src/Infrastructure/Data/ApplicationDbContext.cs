@@ -1,4 +1,5 @@
 using Application.Common.Data;
+using Domain.Entities;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
@@ -14,6 +15,11 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
 
         modelBuilder.HasDefaultSchema(Schemas.Default);
     }
+
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {

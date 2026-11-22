@@ -220,6 +220,17 @@
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R2
 - **Criterios:** `POST /api/v1/auth/login`; 401 genérico si falla; JWT con `sub`, `email`, `permisos`.
 
+### US-40a · Eliminar endpoint dev-login al implementar login real
+- **Como** desarrollador
+- **Quiero** borrar el endpoint temporal `POST /api/v1/auth/dev-login`
+- **Para** que no exista código de prueba en producción
+- **Prioridad:** M · **Estimación:** 1 · **Release:** R2
+- **Criterios de aceptación:**
+  - Borrar `src/Presentation.Api/Endpoints/Auth/DevAuthEndpoints.cs`.
+  - Verificar que no queda referencia al endpoint en el código.
+  - Mover tests de permisos a usar `/api/v1/auth/login` real.
+  - Comentario en `PermissionProvider` indicando que en R2 se cambiará la fuente de roles de claims a `UserManager.GetRolesAsync`.
+
 ### US-41 · Registro de clientes
 - **Como** cliente nuevo
 - **Quiero** registrarme
@@ -245,6 +256,20 @@
 - **Quiero** gestionar permisos y asignarlos a roles
 - **Para** tener autorización granular
 - **Prioridad:** S · **Estimación:** 5 · **Release:** R2
+
+---
+
+### 📋 Permisos diferidos (planificados para R2/R3/R4)
+
+Los siguientes permisos están definidos en `Permissions.cs` pero **no asignados a ningún rol** porque sus módulos aún no existen. Se activarán cuando se implementen las US correspondientes.
+
+| Permiso | Descripción | US que lo introduce | Release | Módulo |
+|---------|-------------|---------------------|---------|--------|
+| `permisos:read`, `permisos:write` | Gestión de permisos y asignación a roles | **US-44** | R2 | Auth/Permisos |
+| `pagos:read`, `pagos:write` | Integración con pasarelas de pago (EnZona, Transfermóvil, TropiPay) | **US-60, US-61, US-64** | R3 | Pagos |
+| `reportes:read` | Reportes de ventas, stock, productos top | **US-90, US-91, US-92** | R4 | Reportes |
+
+> **Nota:** Al implementar esas US, añadir las constantes a `Permissions.cs` (ya presentes) y actualizar el mapeo de roles en `RolePermissions.cs` según la matriz de autorización de cada módulo.
 
 ---
 
