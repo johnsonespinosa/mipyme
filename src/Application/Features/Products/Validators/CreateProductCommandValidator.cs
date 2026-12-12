@@ -1,6 +1,7 @@
+using Application.Features.Products.Commands;
 using FluentValidation;
 
-namespace Application.Features.Products.Commands.Create;
+namespace Application.Features.Products.Validators;
 
 internal sealed class CreateProductCommandValidator : AbstractValidator<CreateProductCommand>
 {
