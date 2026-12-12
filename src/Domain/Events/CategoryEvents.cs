@@ -1,6 +1,5 @@
+using SharedKernel;
+
 namespace Domain.Events;
 
-public class CategoryEvents
-{
-    
-}
+public sealed record CategoryCreatedDomainEvent(Guid CategoryId): IDomainEvent;

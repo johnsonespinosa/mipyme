@@ -1,6 +1,5 @@
+using SharedKernel;
+
 namespace Domain.Events;
 
-public class ProductEvents
-{
-    
-}
+public sealed record ProductCreatedDomainEvent(Guid ProductId) : IDomainEvent;
