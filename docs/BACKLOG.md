@@ -328,7 +328,7 @@
   - ✅ `CreateInventoryMovementResponse` (`Quantity` signed para Adjustment)
   - ✅ `CreateInventoryMovementCommandValidator` (tipo case-insensitive, cantidad estricta por tipo)
   - ✅ `InventoryErrors`: `NotFound`, `ProductNotFound`, `InsufficientStock`, `InvalidQuantity`, `InvalidMovementType`
-  - ✅ Endpoint `POST /api/v1/inventory/movements` con `inventory:write`; 201 sin `Location` (TODO US-32)
+  - ✅ Endpoint `POST /api/v1/inventory/movements` con `inventory:write`; 201 con `Location: /api/v1/inventory/movements/{id}` (fix US-32)
   - ✅ Auditoría de usuario vía `IUserContext` (sub del JWT); motivo persistido en `InventoryMovement.Reason`
   - ✅ 10 tests handler
 - **E2E:** Escenarios A–M verificados contra HTTP real + psql (producto nuevo stock 0 → 19; 5 movimientos; `user_id` = sub del almacenero)
@@ -358,12 +358,29 @@
 - **Tests:** 117 passing (88 Domain + 29 Application) al cierre de US-31a; **actualizado a 121** (88 Domain + 33 Application) tras US-30
 - **Bloqueante que desbloqueó:** US-30, US-31, US-32
 
-### US-32 · Historial de movimientos
-- **Como** Administrador
-- **Quiero** ver el historial con filtros
-- **Para** auditar
-- **Prioridad:** S · **Estimación:** 3 · **Release:** R1
-- **Estado:** **No iniciado**.
+### US-32 · Historial de movimientos ✅ **DONE**
+- **Como** Administrador/Almacenero
+- **Quiero** `GET /api/v1/inventory/movements` con filtros y `GET /api/v1/inventory/movements/{id}`
+- **Para** auditar el historial de movimientos de inventario
+- **Prioridad:** S · **Estimación:** 5 (3 historial + 2 get-by-id + Location) · **Release:** R1
+- **Estado actual:**
+  - ✅ `InventoryMovementDto` (`Id`, `ProductId`, `ProductName`, `Type`, `Quantity`, `Reason`, `UserId`, `CreatedAt`)
+  - ✅ `GetInventoryMovementsQuery` + handler con filtros `productId`, `type` (case-insensitive, rechaza numéricos como `1`), `from`, `to`; paginación (`page`, `pageSize` máx 100); orden `created_at DESC, id DESC`; JOIN a `products` para `productName`
+  - ✅ `GetInventoryMovementByIdQuery` + handler con 404 `Inventory.MovementNotFound`
+  - ✅ `InventoryErrors`: `MovementNotFound`, `InvalidDateRange`
+  - ✅ Endpoints `GET /api/v1/inventory/movements` y `GET /api/v1/inventory/movements/{id}` con `inventory:read`
+  - ✅ `POST /api/v1/inventory/movements` devuelve `Location: /api/v1/inventory/movements/{id}` (TODO US-32 eliminado)
+  - ✅ 8 tests nuevos (6 listado + 2 by-id)
+- **Tests:** 139 passing (88 Domain + 51 Application)
+- **E2E:** Escenarios A–M verificados contra HTTP real; sin conflicto de rutas con `GET /api/v1/inventory/{productId:guid}`
+
+### US-32a · Considerar LEFT JOIN en movements list
+- **Como** dev
+- **Quiero** evaluar LEFT JOIN para `ProductName` en el historial
+- **Para** no perder movimientos si un producto es eliminado
+- **Prioridad:** C · **Release:** R2
+- **Contexto:** `GetInventoryMovementsQuery` usa INNER JOIN a `products`. Si un producto es eliminado (soft-delete o hard-delete), sus movimientos desaparecen del historial.
+- **Criterios:** LEFT JOIN con `ProductName?` nullable en `InventoryMovementDto` o `"[deleted]"`.
 
 ---
 

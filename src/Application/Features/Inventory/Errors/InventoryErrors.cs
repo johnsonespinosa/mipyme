@@ -23,4 +23,12 @@ public static class InventoryErrors
     public static readonly Error InvalidMovementType = Error.Validation(
         "Inventory.InvalidMovementType",
         "Tipo de movimiento inválido. Use Entry, Exit o Adjustment.");
+
+    public static readonly Error MovementNotFound = Error.NotFound(
+        "Inventory.MovementNotFound",
+        "El movimiento de inventario no existe.");
+
+    public static readonly Error InvalidDateRange = Error.Validation(
+        "Inventory.InvalidDateRange",
+        "El rango de fechas es inválido: 'from' no puede ser mayor que 'to'.");
 }

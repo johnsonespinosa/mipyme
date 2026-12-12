@@ -32,9 +32,8 @@ internal sealed class CreateMovement : IEndpoint
 
                 var result = await sender.Send(command, cancellationToken);
 
-                // TODO(US-32): agregar Location header cuando GET /inventory/movements/{id} exista.
                 return result.Match(
-                    response => Results.Created((string?)null, response),
+                    response => Results.Created($"/api/v1/inventory/movements/{response.MovementId}", response),
                     CustomResults.Problem);
             })
             .WithTags(Tags.Inventory)
