@@ -11,7 +11,7 @@ internal sealed class Register : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("users/register", async (Request request, ISender sender, CancellationToken cancellationToken) =>
+        app.MapPost("api/v1/users/register", async (Request request, ISender sender, CancellationToken cancellationToken) =>
             {
                 var command = new RegisterUserCommand(
                     request.Email,

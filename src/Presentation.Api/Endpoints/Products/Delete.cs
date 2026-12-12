@@ -21,7 +21,7 @@ internal sealed class Delete : IEndpoint
     /// <response code="409">Product has associated orders and cannot be deleted.</response>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapDelete("products/{id:guid}", async (
+        app.MapDelete("api/v1/products/{id:guid}", async (
             Guid id,
             ISender sender,
             CancellationToken cancellationToken) =>

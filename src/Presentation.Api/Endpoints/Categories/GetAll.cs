@@ -17,7 +17,7 @@ internal sealed class GetAll : IEndpoint
     /// <response code="403">Forbidden - missing categorias:read permission.</response>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("categories", async (
+        app.MapGet("api/v1/categories", async (
             ISender sender,
             CancellationToken cancellationToken) =>
         {

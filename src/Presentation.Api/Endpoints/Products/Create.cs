@@ -20,7 +20,7 @@ internal sealed class Create : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("products", async (
+        app.MapPost("api/v1/products", async (
                 [FromBody] Request request,
                 [FromServices] ISender sender,
                 CancellationToken cancellationToken) =>

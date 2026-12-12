@@ -32,7 +32,7 @@ internal sealed class Update : IEndpoint
     /// <response code="404">Product not found.</returns>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("products/{id:guid}", async (
+        app.MapPut("api/v1/products/{id:guid}", async (
             Guid id,
             [FromBody] Request request,
             ISender sender,

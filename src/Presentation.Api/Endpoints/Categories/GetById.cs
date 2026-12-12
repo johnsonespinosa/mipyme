@@ -18,7 +18,7 @@ internal sealed class GetById : IEndpoint
     /// <response code="404">Category not found.</response>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("categories/{id:guid}", async (
+        app.MapGet("api/v1/categories/{id:guid}", async (
             Guid id,
             ISender sender,
             CancellationToken cancellationToken) =>

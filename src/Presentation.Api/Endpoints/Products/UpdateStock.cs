@@ -17,7 +17,7 @@ internal sealed class UpdateStock : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPut("products/{id:guid}/update-stock", async (
+        app.MapPut("api/v1/products/{id:guid}/update-stock", async (
                 [FromBody] Request request,
                 [FromServices] ISender sender,
                 CancellationToken cancellationToken) =>

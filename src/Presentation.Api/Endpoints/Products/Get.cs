@@ -16,7 +16,7 @@ internal sealed class Get : IEndpoint
     /// <response code="200">Products retrieved successfully.</response>
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapGet("products", async (
+        app.MapGet("api/v1/products", async (
             [FromServices] ISender sender,
             CancellationToken cancellationToken,
             [FromQuery] int page = 1,

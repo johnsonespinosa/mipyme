@@ -16,7 +16,7 @@ internal sealed class Create : IEndpoint
 
     public void MapEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("categories", async (Request request, ISender sender, CancellationToken cancellationToken) =>
+        app.MapPost("api/v1/categories", async (Request request, ISender sender, CancellationToken cancellationToken) =>
             {
                 var command = new CreateCategoryCommand(request.Name, request.Description);
 
