@@ -12,5 +12,5 @@ internal sealed class UserContext(IHttpContextAccessor httpContextAccessor) : IU
             .GetUserId() ??
         throw new ApplicationException("User context is unavailable");
 
-    public string Role { get; }
+    public string Role { get; } = null!;
 }

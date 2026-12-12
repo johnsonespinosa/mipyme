@@ -23,7 +23,7 @@ internal sealed class CreateProductCommandHandler(IApplicationDbContext context)
             command.Name,
             command.Description,
             new Money(command.Price),
-            new Sku(command.Sku));
+            new Sku(command.Sku!));
 
         product.Raise(new ProductCreatedDomainEvent(product.Id));
 

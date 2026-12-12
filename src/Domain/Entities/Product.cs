@@ -6,10 +6,10 @@ namespace Domain.Entities;
 public class Product : Entity
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string Name { get; private set; }
-    public string Description { get; private set; }
-    public Money Price { get; private set; }
-    public Sku Sku { get; private set; }
+    public string Name { get; private set; } = null!;
+    public string Description { get; private set; } = null!;
+    public Money Price { get; private set; } = null!;
+    public Sku Sku { get; private set; } = null!;
     public Guid CategoryId { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }

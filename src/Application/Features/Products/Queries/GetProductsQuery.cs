@@ -42,7 +42,7 @@ internal sealed class GetProductsQueryHandler(IApplicationDbContext context)
                 product.Price.Value,
                 product.CreatedAt,
                 product.Sku.Value,
-                product.Inventory.Available))
+                product.Inventory!.Available))
             .ToListAsync(cancellationToken);
 
         var totalPages = (int)Math.Ceiling((double)totalItems / query.PageSize);

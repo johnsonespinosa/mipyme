@@ -10,7 +10,7 @@ public class InventoryMovement : Entity
     public Guid ProductId { get; private set; }
     public InventoryMovementType Type { get; private set; }
     public int Quantity { get; private set; }
-    public string Reason { get; private set; }
+    public string Reason { get; private set; } = null!;
     public Guid UserId { get; private set; }
     public DateTime CreatedAt { get; private set; }
 

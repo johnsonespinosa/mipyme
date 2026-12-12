@@ -2,7 +2,7 @@ namespace Domain.ValueObjects;
 
 public class Sku
 {
-    public string Value { get; private set; }
+    public string Value { get; private set; } = null!;
 
     // EF Core requires parameterless constructor for owned entities
     private Sku() { }

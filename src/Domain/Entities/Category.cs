@@ -5,7 +5,7 @@ namespace Domain.Entities;
 public class Category : Entity
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string Name { get; private set; }
+    public string Name { get; private set; } = null!;
     public string? Description { get; private set; }
     public List<Product> Products { get; private set; } = [];
 

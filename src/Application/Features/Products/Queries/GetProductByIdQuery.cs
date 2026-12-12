@@ -27,7 +27,7 @@ internal sealed class GetProductByIdQueryHandler(IApplicationDbContext context)
                 product.Price.Value,
                 product.CreatedAt,
                 product.Sku.Value,
-                product.Inventory.Available))
+                product.Inventory!.Available))
             .FirstOrDefaultAsync(cancellationToken);
 
         return productDto is null
