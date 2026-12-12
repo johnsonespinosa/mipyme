@@ -29,7 +29,7 @@
 |---------|--------|
 | **R0** | ✅ 100% (hardening) |
 | **R1** | 🟢 16/16 funcional · deuda cosmética documentada (US-31b y US-81a cerradas; US-14, US-22, US-80/82 pendientes) |
-| **R2** | 🚧 En curso — R2a (US-40, US-40a, US-41, US-42) |
+| **R2** | 🚧 En curso — R2a (US-40 ✅; siguiente US-40a, luego US-41, US-42) |
 | **R3** | ⏳ Pendiente |
 | **R4** | ⏳ Pendiente |
 
@@ -92,9 +92,9 @@
   - Al menos 1 test placeholder que pase.
   - `dotnet test` ejecuta ambos.
 - **Estado actual:** Ambos proyectos funcionales.
-  - `ApplicationTests`: **59 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
+  - `ApplicationTests`: **71 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
   - `DomainTests`: **88 tests** (Money 6, Sku 8, Direccion 9, Category 6, Product 12, Inventory 26, InventoryMovement 10, Order 19)
-  - **Total proyecto**: **147 tests** (88 Domain + 59 Application)
+  - **Total proyecto**: **159 tests** (88 Domain + 71 Application)
 
 ### US-04 · CI mínimo con GitHub Actions ✅ **DONE**
 - **Como** equipo
@@ -410,12 +410,23 @@
 
 ## E4 · Autenticación y Permisos Completos (R2)
 
-### US-40 · Login JWT
+### US-40 · Login JWT ✅ **DONE**
 - **Como** usuario
 - **Quiero** login con email/password
 - **Para** obtener JWT
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R2
 - **Criterios:** `POST /api/v1/auth/login`; 401 genérico si falla; JWT con `sub`, `email`, `permisos`.
+- **Implementado:**
+  - `POST /api/v1/auth/login` → `{ accessToken, expiresIn, tokenType: "Bearer" }` (`expiresIn` en segundos).
+  - Email normalizado (trim + minúsculas); `IsActive=false` y credenciales inválidas devuelven el mismo 401 `Auth.InvalidCredentials` (sin filtrar si el email existe).
+  - JWT con `sub`, `email`, `ClaimTypes.Role` (URI exacta `http://schemas.microsoft.com/ws/2008/06/identity/claims/role`), `jti` e `iat`; los permisos se derivan del rol vía `PermissionProvider`.
+  - `ErrorType.Unauthorized`/`Forbidden` + `Error.Unauthorized/Forbidden`; `CustomResults` mapea 401/403.
+  - `ITokenProvider.Create` devuelve `AccessTokenResult(Token, ExpiresAt)`.
+  - `POST /api/v1/users/login` queda deprecado con **410 Gone** (se elimina en US-40a).
+  - Comentario Camino B en `PermissionProvider` (roles desde `ClaimTypes.Role`; Identity solo en US-40b).
+  - Camino B confirmado: se mantienen `User`, `IPasswordHasher` PBKDF2 y `ITokenProvider` custom.
+- **Tests:** 5 handler + 2 `PasswordHasher` + 3 `TokenProvider` + 2 integración (`WebApplicationFactory` + EF InMemory) = **12 nuevos**.
+- **E2E:** Escenarios A–I contra HTTP real + psql, 0 fallos. D documentado: `POST /api/v1/products` devuelve **200**, no 201 (contrato preexistente, no se cambió).
 
 ### US-40a · Eliminar endpoint dev-login al implementar login real
 - **Como** desarrollador
@@ -424,9 +435,9 @@
 - **Prioridad:** M · **Estimación:** 1 · **Release:** R2
 - **Criterios de aceptación:**
   - Borrar `src/Presentation.Api/Endpoints/Auth/DevAuthEndpoints.cs`.
+  - Borrar `src/Presentation.Api/Endpoints/Users/LoginDeprecated.cs` (410 temporal de `/api/v1/users/login`).
   - Verificar que no queda referencia al endpoint en el código.
   - Mover tests de permisos a usar `/api/v1/auth/login` real.
-  - Comentario en `PermissionProvider` indicando que en R2 se cambiará la fuente de roles de claims a `UserManager.GetRolesAsync`.
 
 ### US-41 · Registro de clientes
 - **Como** cliente nuevo

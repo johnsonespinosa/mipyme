@@ -104,6 +104,8 @@ Los tests unitarios (`dotnet test`) usan EF InMemory y son deterministas.
 
 Las rutas de negocio están versionadas bajo `/api/v1/` (`categories`, `products`, `users`, `inventory`, `auth`). `health` y `swagger` quedan fuera del versionado.
 
+El login real está en `POST /api/v1/auth/login` con `{ "email", "password" }` y responde `{ accessToken, expiresIn, tokenType: "Bearer" }`. El usuario sembrado en desarrollo es `admin@mipyme.cu` / `Admin123!`. `POST /api/v1/users/login` responde **410 Gone** (se elimina en US-40a); `POST /api/v1/auth/dev-login` sigue disponible solo en Development hasta US-40a.
+
 ## Purga del historial de git (secreto comprometido)
 
 Si el repositorio es pÃºblico o el secreto anterior llegÃ³ a remoto, el secreto debe purgarse del historial:
@@ -132,7 +134,7 @@ src/
 â”œâ”€â”€ Presentation.App/          # Blazor WASM (panel admin/vendedor)
 â””â”€â”€ SharedKernel/              # Result<T>, Error, Entity, domain events
 tests/
-â””â”€â”€ (DomainTests + ApplicationTests (147 tests totales))
+â””â”€â”€ (DomainTests + ApplicationTests (159 tests totales))
 ```
 
 ## Roadmap
@@ -141,6 +143,6 @@ tests/
 |---------|------|--------|
 | R0 | Hardening inicial (secretos, auth, tests, CI) | ✅ 100% |
 | R1 | Núcleo de negocio (dominio, CRUD, inventario) | 🟢 16/16 funcional (deuda cosmética) |
-| R2 | Auth completa (permisos, refresh tokens) | 🚧 En curso (R2a) |
+| R2 | Auth completa (permisos, refresh tokens) | 🚧 En curso (R2a; US-40 ✅) |
 | R3 | Pedidos, pagos con pasarelas cubanas, frontend Blazor | Pendiente |
 | R4 | Reportes, notificaciones, CI/CD, Docker | Pendiente |
