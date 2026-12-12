@@ -4,5 +4,5 @@ namespace Application.Common.Authentication;
 
 public interface ITokenProvider
 {
-    string Create(User user);
+    AccessTokenResult Create(User user);
 }

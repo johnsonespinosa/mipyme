@@ -13,7 +13,7 @@ public sealed class PermissionProvider(IHttpContextAccessor httpContextAccessor,
     /// El <paramref name="userId"/> debe coincidir con el 'sub' del JWT actual; en caso contrario, retorna vacío por seguridad.
     /// </summary>
     /// <remarks>
-    /// TODO (R2): Cambiar la fuente de roles de claims JWT a UserManager.GetRolesAsync cuando se implemente Identity (US-40).
+    /// R2 (US-40): roles desde `ClaimTypes.Role` (modelo custom). Migrar a `UserManager.GetRolesAsync` solo si se adopta Identity (US-40b).
     /// </remarks>
     public async Task<IReadOnlyList<string>> GetForUserIdAsync(Guid userId)
     {
