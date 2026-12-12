@@ -1,5 +1,7 @@
 ﻿using System.Text;
+using Application.Common.Authentication;
 using Application.Common.Data;
+using Infrastructure.Authentication;
 using Infrastructure.Authorization;
 using Infrastructure.Data;
 using Infrastructure.Services;
@@ -53,7 +55,7 @@ public static class DependencyInjection
                     npgsqlOptions.MigrationsHistoryTable(HistoryRepository.DefaultTableName, Schemas.Default))
                 .UseSnakeCaseNamingConvention());
 
-        services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<ApplicationDbContext>());
+        services.AddScoped<IApplicationDbContext>(serviceProvider => serviceProvider.GetRequiredService<ApplicationDbContext>());
 
         return services;
     }
@@ -107,6 +109,9 @@ public static class DependencyInjection
             });
 
         services.AddHttpContextAccessor();
+        services.AddScoped<IUserContext, UserContext>();
+        services.AddSingleton<IPasswordHasher, PasswordHasher>();
+        services.AddSingleton<ITokenProvider, TokenProvider>();
 
         return services;
     }
@@ -115,10 +120,12 @@ public static class DependencyInjection
     {
         services.AddAuthorization();
 
-        services.AddScoped<PermissionProvider>();
+        services.AddScoped<IPermissionProvider, PermissionProvider>();
 
         services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();
 
         services.AddTransient<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
+
+        services.AddTransient<DataSeeder>();
     }
 }

@@ -8,10 +8,26 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
 {
     public void Configure(EntityTypeBuilder<OrderItem> builder)
     {
-        // TODO: US-15 — implementar mapeo completo. Actualmente no-op para
-        // desbloquear el arranque de la app (verificación de US-01).
-        // Esta configuración se registra automáticamente vía
-        // ApplyConfigurationsFromAssembly en ApplicationDbContext.OnModelCreating.
-        // NO olvidar reimplementar antes de generar migraciones (US-16).
+        builder.HasKey(orderItem => orderItem.Id);
+
+        builder.Property(orderItem => orderItem.OrderId)
+            .IsRequired();
+
+        builder.Property(orderItem => orderItem.ProductId)
+            .IsRequired();
+
+        builder.Property(orderItem => orderItem.Quantity)
+            .IsRequired();
+
+        builder.Property(orderItem => orderItem.UnitPrice)
+            .HasPrecision(18, 2)
+            .IsRequired();
+
+        // Total is computed property, not mapped
+        builder.Ignore(orderItem => orderItem.Total);
+
+        builder.HasIndex(orderItem => orderItem.OrderId);
+
+        builder.HasIndex(orderItem => orderItem.ProductId);
     }
 }

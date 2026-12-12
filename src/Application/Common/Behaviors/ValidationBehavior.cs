@@ -66,6 +66,6 @@ internal sealed class ValidationBehavior<TRequest, TResponse>(
         return validationFailures;
     }
 
-    private static ValidationError CreateValidationError(ValidationFailure[] validationFailures) =>
-        new(validationFailures.Select(f => Error.Problem(f.ErrorCode, f.ErrorMessage)).ToArray());
+    private static ValidationError CreateValidationError(IEnumerable<ValidationFailure> validationFailures) =>
+        new(validationFailures.Select(failure => Error.Problem(failure.ErrorCode, failure.ErrorMessage)).ToArray());
 }

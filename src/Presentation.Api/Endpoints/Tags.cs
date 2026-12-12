@@ -1,6 +1,9 @@
 namespace Presentation.Api.Endpoints;
 
-public class Tags
+public static class Tags
 {
-    
+    public const string Products = "products";
+    public const string Categories = "categories";
+    public const string Users = "users";
+    public const string Inventory = "inventory";
 }

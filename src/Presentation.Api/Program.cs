@@ -2,6 +2,7 @@ using System.Reflection;
 using Application;
 using HealthChecks.UI.Client;
 using Infrastructure;
+using Infrastructure.Data;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Presentation.Api;
 using Presentation.Api.Extensions;
@@ -28,10 +29,21 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwaggerWithUi();
 
-    // TODO: US-15/US-16 — descomentar cuando las configuraciones EF Core estén implementadas.
-    // Actualmente comentado porque Product constructor parameters no coinciden con propiedades,
-    // lo que rompe el model builder sin configuración explícita (NotImplementedException en configs).
-    // app.ApplyMigrations();
+    app.ApplyMigrations();
+
+    // Seed data in Development
+    using var scope = app.Services.CreateScope();
+    var services = scope.ServiceProvider;
+    try
+    {
+        var seeder = services.GetRequiredService<DataSeeder>();
+        await seeder.SeedAsync();
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Error al ejecutar el seeder de datos");
+    }
 }
 
 app.MapHealthChecks("health", new HealthCheckOptions

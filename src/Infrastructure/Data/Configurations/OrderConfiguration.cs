@@ -1,4 +1,5 @@
 using Domain.Entities;
+using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -8,10 +9,24 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     public void Configure(EntityTypeBuilder<Order> builder)
     {
-        // TODO: US-15 — implementar mapeo completo. Actualmente no-op para
-        // desbloquear el arranque de la app (verificación de US-01).
-        // Esta configuración se registra automáticamente vía
-        // ApplyConfigurationsFromAssembly en ApplicationDbContext.OnModelCreating.
-        // NO olvidar reimplementar antes de generar migraciones (US-16).
+        builder.HasKey(o => o.Id);
+
+        builder.Property(o => o.CustomerId)
+            .IsRequired();
+
+        builder.Property(o => o.Date)
+            .IsRequired();
+
+        builder.Property(o => o.Status)
+            .IsRequired()
+            .HasConversion<string>();
+
+        // Total is a computed property (read-only), not mapped to database
+        builder.Ignore(o => o.Total);
+
+        builder.HasMany(o => o.Items)
+            .WithOne()
+            .HasForeignKey(oi => oi.OrderId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -8,8 +8,6 @@ public static class DependencyInjection
     {
         services.AddEndpointsApiExplorer();
 
-        services.AddControllers();
-
         services.AddExceptionHandler<GlobalExceptionHandler>();
         services.AddProblemDetails();
 
