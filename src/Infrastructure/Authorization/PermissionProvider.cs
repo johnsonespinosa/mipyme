@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Authorization;
 
-public sealed class PermissionProvider(IHttpContextAccessor httpContextAccessor, ILogger<PermissionProvider> logger)
+public sealed class PermissionProvider(IHttpContextAccessor httpContextAccessor, ILogger<PermissionProvider> logger) : IPermissionProvider
 {
     private const string PermissionsCacheKey = "PermissionProvider.Permissions";
 

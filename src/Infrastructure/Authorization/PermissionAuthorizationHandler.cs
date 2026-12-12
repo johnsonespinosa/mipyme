@@ -11,26 +11,40 @@ internal sealed class PermissionAuthorizationHandler(IServiceScopeFactory servic
         AuthorizationHandlerContext context,
         PermissionRequirement requirement)
     {
-        // TODO: You definitely want to reject unauthenticated users here.
-        if (context.User is not { Identity.IsAuthenticated: true } or { Identity.IsAuthenticated: false })
+        // 1. Usuario no autenticado → fallar (resultará en 401 Unauthorized)
+        if (context.User is not { Identity.IsAuthenticated: true })
         {
-            // TODO: Remove this call when you implement the PermissionProvider.GetForUserIdAsync
-            context.Succeed(requirement);
-
+            context.Fail();
             return;
         }
 
+        // 2. Extraer userId del JWT
+        Guid userId;
+        try
+        {
+            userId = context.User.GetUserId();
+        }
+        catch (ApplicationException)
+        {
+            // JWT inválido o sin sub claim
+            context.Fail();
+            return;
+        }
+
+        // 3. Obtener permisos del provider
         using var scope = serviceScopeFactory.CreateScope();
-
-        var permissionProvider = scope.ServiceProvider.GetRequiredService<PermissionProvider>();
-
-        var userId = context.User.GetUserId();
-
+        var permissionProvider = scope.ServiceProvider.GetRequiredService<IPermissionProvider>();
         var permissions = await permissionProvider.GetForUserIdAsync(userId);
 
+        // 4. Verificar si tiene el permiso requerido
         if (permissions.Contains(requirement.Permission))
         {
             context.Succeed(requirement);
+        }
+        else
+        {
+            // Autenticado pero sin permiso → 403 Forbidden
+            context.Fail();
         }
     }
 }

@@ -10,26 +10,26 @@ public static class RolePermissions
             ["Administrador"] = Permissions.All,
             ["Vendedor"] = new[]
             {
-                Permissions.ProductosRead,
-                Permissions.ProductosWrite,
-                Permissions.CategoriasRead,
-                Permissions.PedidosRead,
-                Permissions.PedidosWrite,
-                Permissions.InventarioRead
+                Permissions.ProductsRead,
+                Permissions.ProductsWrite,
+                Permissions.CategoriesRead,
+                Permissions.OrdersRead,
+                Permissions.OrdersWrite,
+                Permissions.InventoryRead
             }.OrderBy(p => p).ToArray(),
             ["Almacenero"] = new[]
             {
-                Permissions.ProductosRead,
-                Permissions.CategoriasRead,
-                Permissions.InventarioRead,
-                Permissions.InventarioWrite
+                Permissions.ProductsRead,
+                Permissions.CategoriesRead,
+                Permissions.InventoryRead,
+                Permissions.InventoryWrite
             }.OrderBy(p => p).ToArray(),
 ["Cliente"] = new[]
 {
-    Permissions.ProductosRead,
-    Permissions.CategoriasRead,
-    Permissions.PedidosRead,
-    Permissions.PedidosWrite
+    Permissions.ProductsRead,
+    Permissions.CategoriesRead,
+    Permissions.OrdersRead,
+    Permissions.OrdersWrite
 }.OrderBy(p => p).ToArray()
         }.ToFrozenDictionary();
 

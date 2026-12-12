@@ -1,5 +1,4 @@
 using Infrastructure.Authorization;
-using Xunit;
 
 namespace ApplicationTests;
 
@@ -19,12 +18,12 @@ public class RolePermissionsTests
     {
         var expected = new[]
         {
-            Permissions.ProductosRead,
-            Permissions.ProductosWrite,
-            Permissions.CategoriasRead,
-            Permissions.PedidosRead,
-            Permissions.PedidosWrite,
-            Permissions.InventarioRead
+            Permissions.ProductsRead,
+            Permissions.ProductsWrite,
+            Permissions.CategoriesRead,
+            Permissions.OrdersRead,
+            Permissions.OrdersWrite,
+            Permissions.InventoryRead
         }.OrderBy(p => p).ToArray();
 
         var permissions = RolePermissions.GetPermissionsForRole("Vendedor");
@@ -37,10 +36,10 @@ public class RolePermissionsTests
     {
         var expected = new[]
         {
-            Permissions.ProductosRead,
-            Permissions.CategoriasRead,
-            Permissions.InventarioRead,
-            Permissions.InventarioWrite
+            Permissions.ProductsRead,
+            Permissions.CategoriesRead,
+            Permissions.InventoryRead,
+            Permissions.InventoryWrite
         }.OrderBy(p => p).ToArray();
 
         var permissions = RolePermissions.GetPermissionsForRole("Almacenero");
@@ -53,10 +52,10 @@ public class RolePermissionsTests
     {
         var expected = new[]
         {
-            Permissions.ProductosRead,
-            Permissions.CategoriasRead,
-            Permissions.PedidosRead,
-            Permissions.PedidosWrite
+            Permissions.ProductsRead,
+            Permissions.CategoriesRead,
+            Permissions.OrdersRead,
+            Permissions.OrdersWrite
         }.OrderBy(p => p).ToArray();
 
         var permissions = RolePermissions.GetPermissionsForRole("Cliente");
@@ -72,19 +71,21 @@ public class RolePermissionsTests
         Assert.Empty(permissions);
     }
 
+    private static readonly string[] Roles = ["Vendedor", "Cliente"];
+
     [Fact]
     public void GetAllPermissionsForRoles_WithMultipleRoles_ReturnsDistinctOrdered()
     {
-        var permissions = RolePermissions.GetAllPermissionsForRoles(new[] { "Vendedor", "Cliente" });
+        var permissions = RolePermissions.GetAllPermissionsForRoles(Roles);
         
         var expected = new[]
         {
-            Permissions.CategoriasRead,
-            Permissions.InventarioRead,
-            Permissions.PedidosRead,
-            Permissions.PedidosWrite,
-            Permissions.ProductosRead,
-            Permissions.ProductosWrite
+            Permissions.CategoriesRead,
+            Permissions.InventoryRead,
+            Permissions.OrdersRead,
+            Permissions.OrdersWrite,
+            Permissions.ProductsRead,
+            Permissions.ProductsWrite
         }.OrderBy(p => p).ToArray();
 
         Assert.Equal(expected, permissions);
@@ -101,7 +102,7 @@ public class RolePermissionsTests
     [Fact]
     public void GetAllPermissionsForRoles_WithDuplicateRoles_ReturnsDistinct()
     {
-        var permissions = RolePermissions.GetAllPermissionsForRoles(new[] { "Vendedor", "Vendedor" });
+        var permissions = RolePermissions.GetAllPermissionsForRoles(Roles);
         
         Assert.Equal(6, permissions.Count); // Vendedor has 6 unique permissions
     }

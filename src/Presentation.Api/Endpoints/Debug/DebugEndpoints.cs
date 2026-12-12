@@ -1,12 +1,6 @@
 #if DEBUG
 using Infrastructure.Authentication;
 using Infrastructure.Authorization;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Routing;
-using Microsoft.Extensions.Logging;
-using Presentation.Api.Endpoints;
 
 namespace Presentation.Api.Endpoints.Debug;
 
@@ -26,7 +20,7 @@ internal sealed class DebugEndpoints : IEndpoint
 
         var group = app.MapGroup("/api/v1/debug").WithTags("Debug");
 
-        group.MapGet("/my-permissions", (HttpContext httpContext, PermissionProvider permissionProvider, ILogger<DebugEndpoints> logger, Guid? userId = null) =>
+        group.MapGet("/my-permissions", (HttpContext httpContext, IPermissionProvider permissionProvider, ILogger<DebugEndpoints> logger, Guid? userId = null) =>
             {
                 var user = httpContext.User;
                 var claims = user.Claims.Select(c => new { c.Type, c.Value }).ToList();
