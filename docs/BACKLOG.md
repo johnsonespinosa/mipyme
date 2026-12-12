@@ -23,6 +23,16 @@
 | E9   | Reportes y Notificaciones                      | R4      | S         |
 | E10  | Calidad, CI/CD y Despliegue                    | R4      | S         |
 
+## Estado de releases
+
+| Release | Estado |
+|---------|--------|
+| **R0** | ✅ 100% (hardening) |
+| **R1** | 🟢 16/16 funcional · deuda cosmética documentada (US-31b y US-81a cerradas; US-14, US-22, US-80/82 pendientes) |
+| **R2** | 🚧 En curso — R2a (US-40, US-40a, US-41, US-42) |
+| **R3** | ⏳ Pendiente |
+| **R4** | ⏳ Pendiente |
+
 ---
 
 ## E0 · Hardening y Deuda Técnica Inicial (R0 — Siguiente)
@@ -82,9 +92,9 @@
   - Al menos 1 test placeholder que pase.
   - `dotnet test` ejecuta ambos.
 - **Estado actual:** Ambos proyectos funcionales.
-  - `ApplicationTests`: **33 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
+  - `ApplicationTests`: **59 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
   - `DomainTests`: **88 tests** (Money 6, Sku 8, Direccion 9, Category 6, Product 12, Inventory 26, InventoryMovement 10, Order 19)
-  - **Total proyecto**: **121 tests** (88 Domain + 33 Application)
+  - **Total proyecto**: **147 tests** (88 Domain + 59 Application)
 
 ### US-04 · CI mínimo con GitHub Actions ✅ **DONE**
 - **Como** equipo
@@ -326,12 +336,26 @@
 - **Estado actual:**
   - ✅ `CreateInventoryMovementCommand` + handler con `switch` por tipo (reutiliza `RegisterEntry/Exit/Adjustment`)
   - ✅ `CreateInventoryMovementResponse` (`Quantity` signed para Adjustment)
-  - ✅ `CreateInventoryMovementCommandValidator` (tipo case-insensitive, cantidad estricta por tipo)
+  - ✅ `CreateInventoryMovementCommandValidator` (tipo case-insensitive, rechaza numéricos como `1` desde US-31b, cantidad estricta por tipo)
   - ✅ `InventoryErrors`: `NotFound`, `ProductNotFound`, `InsufficientStock`, `InvalidQuantity`, `InvalidMovementType`
   - ✅ Endpoint `POST /api/v1/inventory/movements` con `inventory:write`; 201 con `Location: /api/v1/inventory/movements/{id}` (fix US-32)
   - ✅ Auditoría de usuario vía `IUserContext` (sub del JWT); motivo persistido en `InventoryMovement.Reason`
   - ✅ 10 tests handler
 - **E2E:** Escenarios A–M verificados contra HTTP real + psql (producto nuevo stock 0 → 19; 5 movimientos; `user_id` = sub del almacenero)
+
+### US-31b · Fix validator consistency for movement type ✅ **DONE**
+- **Prioridad:** S · **Estimación:** 1 · **Release:** R1 (hotfix)
+- **Contexto:** `POST /api/v1/inventory/movements` aceptaba `type=1` (mapeado a `Entry`); `GET /api/v1/inventory/movements?type=1` lo rechazaba con 400. `Enum.IsDefined` solo **no** basta: `Enum.TryParse("1")` devuelve `Entry` y `Enum.IsDefined(Entry)` es `true`.
+- **Fix:** parser compartido `InventoryMovementTypeParser` (nombre exacto + `Enum.IsDefined`), usado por el validator, el handler y el query GET.
+- **Criterios:**
+  - POST con `type=1` → `400` `Inventory.InvalidMovementType`
+  - Test unitario que verifica el rechazo
+  - `GetInventoryMovementsQueryHandler` sigue rechazando numéricos
+- **Estado actual:**
+  - ✅ `InventoryMovementTypeParser` (trim + `Enum.TryParse` + `Enum.IsDefined` + comparación exacta con el nombre)
+  - ✅ `CreateInventoryMovementCommandValidator`, `CreateInventoryMovementCommandHandler` y `GetInventoryMovementsQueryHandler` usan el parser
+  - ✅ `CreateInventoryMovementCommandValidatorTests`: 3 casos válidos + 5 inválidos (`1`, `2`, `3`, `Entry,Exit`, `Invalid`)
+  - ✅ Tests: **147** (88 Domain + 59 Application)
 
 ### US-31a · Migrar UpdateStockCommand a modelo Inventory ✅ **DONE**
 - **Como** dev
@@ -562,7 +586,22 @@ Los siguientes permisos están definidos en `Permissions.cs` pero **no asignados
 
 ### US-81 · Versionado `/api/v1/`
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1
+- **Estado:** US-81a cerrada (prefijo unificado). `Asp.Versioning.Mvc` (versión real por header/segmento) queda pendiente.
 - **Criterios:** `Asp.Versioning.Mvc` configurado.
+
+### US-81a · Unificar prefijo `/api/v1` en endpoints ✅ **DONE**
+- **Prioridad:** S · **Estimación:** 2 · **Release:** R1 (housekeeping)
+- **Contexto:** inventory y auth usan `/api/v1/*`; categories, products y users usaban `/categories`, `/products` y `/users/*` sin prefijo.
+- **Fix:**
+  - Categories → `/api/v1/categories`
+  - Products → `/api/v1/products`
+  - Users → `/api/v1/users/*`
+- **Criterios:**
+  - Todos los endpoints de negocio bajo `/api/v1/`
+  - Swagger refleja `/api/v1/`
+  - `health` y `swagger` quedan fuera (infraestructura)
+- **Verificación:** Swagger con 13 paths, todos los de negocio bajo `/api/v1/`; rutas viejas `/categories`, `/products`, `/users/{id}` → 404; nuevas → 200/401.
+- **Breaking change:** SÍ (pre-producción).
 
 ### US-82 · Middleware `ProblemDetails` global
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1

@@ -92,6 +92,18 @@ La API expone Swagger en `/swagger` y health checks en `/health`.
 dotnet test
 ```
 
+## Ejecutar E2E
+
+Los escenarios E2E se ejecutan contra la base de datos de desarrollo y **acumulan datos** entre corridas. Para verificar conteos literales (por ejemplo, "3 movimientos después de 3 POSTs"), usa una base limpia:
+
+```bash
+psql -c "TRUNCATE inventory_movements, inventories, products, categories CASCADE"
+```
+
+Los tests unitarios (`dotnet test`) usan EF InMemory y son deterministas.
+
+Las rutas de negocio están versionadas bajo `/api/v1/` (`categories`, `products`, `users`, `inventory`, `auth`). `health` y `swagger` quedan fuera del versionado.
+
 ## Purga del historial de git (secreto comprometido)
 
 Si el repositorio es pÃºblico o el secreto anterior llegÃ³ a remoto, el secreto debe purgarse del historial:
@@ -120,15 +132,15 @@ src/
 â”œâ”€â”€ Presentation.App/          # Blazor WASM (panel admin/vendedor)
 â””â”€â”€ SharedKernel/              # Result<T>, Error, Entity, domain events
 tests/
-â””â”€â”€ (DomainTests + ApplicationTests (118 tests totales))
+â””â”€â”€ (DomainTests + ApplicationTests (147 tests totales))
 ```
 
 ## Roadmap
 
 | Release | Foco | Estado |
 |---------|------|--------|
-| R0 | Hardening inicial (secretos, auth, tests, CI) | ðŸš§ En curso (4/5 Done) |
-| R1 | NÃºcleo de negocio (dominio, CRUD, inventario) | â³ En curso (10/15 Done/Parcial) |
-| R2 | Auth completa (permisos, refresh tokens) | Pendiente |
+| R0 | Hardening inicial (secretos, auth, tests, CI) | ✅ 100% |
+| R1 | Núcleo de negocio (dominio, CRUD, inventario) | 🟢 16/16 funcional (deuda cosmética) |
+| R2 | Auth completa (permisos, refresh tokens) | 🚧 En curso (R2a) |
 | R3 | Pedidos, pagos con pasarelas cubanas, frontend Blazor | Pendiente |
 | R4 | Reportes, notificaciones, CI/CD, Docker | Pendiente |
