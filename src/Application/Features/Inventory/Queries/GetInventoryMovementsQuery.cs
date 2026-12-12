@@ -2,7 +2,6 @@ using Application.Common.Data;
 using Application.Common.DTOs;
 using Application.Common.Messaging;
 using Application.Features.Inventory.Errors;
-using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using SharedKernel;
 
@@ -44,9 +43,7 @@ internal sealed class GetInventoryMovementsQueryHandler(IApplicationDbContext co
 
         if (!string.IsNullOrWhiteSpace(query.Type))
         {
-            if (!Enum.TryParse<InventoryMovementType>(query.Type, ignoreCase: true, out var movementType) ||
-                !Enum.IsDefined(movementType) ||
-                !string.Equals(query.Type.Trim(), movementType.ToString(), StringComparison.OrdinalIgnoreCase))
+            if (!InventoryMovementTypeParser.TryParse(query.Type, out var movementType))
             {
                 return Result.Failure<PagedResult<InventoryMovementDto>>(InventoryErrors.InvalidMovementType);
             }

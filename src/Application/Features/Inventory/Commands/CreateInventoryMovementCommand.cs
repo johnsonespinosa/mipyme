@@ -24,8 +24,7 @@ internal sealed class CreateInventoryMovementCommandHandler(
         CreateInventoryMovementCommand command,
         CancellationToken cancellationToken)
     {
-        if (!Enum.TryParse<InventoryMovementType>(command.Type, ignoreCase: true, out var movementType) ||
-            !Enum.IsDefined(movementType))
+        if (!InventoryMovementTypeParser.TryParse(command.Type, out var movementType))
         {
             return Result.Failure<CreateInventoryMovementResponse>(InventoryErrors.InvalidMovementType);
         }

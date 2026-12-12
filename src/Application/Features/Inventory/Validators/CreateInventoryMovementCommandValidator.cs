@@ -34,9 +34,8 @@ internal sealed class CreateInventoryMovementCommandValidator : AbstractValidato
     }
 
     private static bool BeValidMovementType(string type) =>
-        Enum.TryParse<InventoryMovementType>(type, ignoreCase: true, out var parsed) &&
-        Enum.IsDefined(parsed);
+        InventoryMovementTypeParser.TryParse(type, out _);
 
     private static bool IsType(string type, InventoryMovementType expected) =>
-        string.Equals(type, expected.ToString(), StringComparison.OrdinalIgnoreCase);
+        string.Equals(type.Trim(), expected.ToString(), StringComparison.OrdinalIgnoreCase);
 }
