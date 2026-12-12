@@ -22,9 +22,16 @@ internal sealed class Create : IEndpoint
 
                 var result = await sender.Send(command, cancellationToken);
 
-                return result.Match(Results.Ok, CustomResults.Problem);
+                return result.Match(
+                    id => Results.Created($"/api/v1/categories/{id}", id),
+                    CustomResults.Problem);
             })
             .WithTags(Tags.Categories)
-            .RequireAuthorization(Permissions.CategoriesWrite);
+            .WithName("CreateCategory")
+            .RequireAuthorization(Permissions.CategoriesWrite)
+            .Produces<Guid>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
     }
 }
