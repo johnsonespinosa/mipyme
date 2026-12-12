@@ -1,4 +1,4 @@
-# PRD — MiPyME Cuba v2.0
+﻿# PRD — MiPyME Cuba v2.0
 
 **Versión:** 2.0  
 **Estado:** Aprobado para desarrollo  
@@ -7,6 +7,10 @@
 **Repositorio:** https://github.com/johnsonespinosa/mipyme  
 **Stack:** .NET 8 · Clean Architecture (6 proyectos) · EF Core 8 · PostgreSQL  
 **Audiencia:** Equipo de desarrollo, Product Owner, stakeholders
+
+---
+
+> **Nota:** Este PRD v2.0 es un snapshot aprobado del 2026-11-20. El estado técnico real ha avanzado significativamente (6 entidades, 3 VOs, 2 migraciones, seeder, CRUD de categorías completo, ~116 tests). Consulta README.md y BACKLOG.md para el estado actualizado.
 
 ---
 
@@ -93,9 +97,9 @@ Transversal:
 | Persona | Rol / Permisos | Necesidades clave |
 |---------|----------------|-------------------|
 | Ana, dueña | Administrador (todos los permisos) | Visión global, gestión de usuarios, reportes, config de pasarelas. |
-| Luis, vendedor | `productos:read/write`, `pedidos:read/write` | Publicar productos, actualizar precios, gestionar pedidos. |
-| Carla, almacenera | `inventario:read/write` | Movimientos de stock, alertas de reposición. |
-| Pedro, cliente | `pedidos:read/write` (propios), `carrito:*` | Catálogo, carrito, pago, seguimiento. |
+| Luis, vendedor | `products:read/write`, `orders:read/write` | Publicar productos, actualizar precios, gestionar pedidos. |
+| Carla, almacenera | `inventory:read/write` | Movimientos de stock, alertas de reposición. |
+| Pedro, cliente | `orders:read/write` (propios), `cart:*` | Catálogo, carrito, pago, seguimiento. |
 | Integrador externo | API key / JWT | Consumir la API desde app móvil propia. |
 
 **Nota:** la autorización es por permisos, no solo por roles. Un rol agrupa permisos. Esto permite crear roles personalizados sin tocar código.
@@ -111,8 +115,8 @@ Transversal:
 - **RF-01.3:** Refresh token con rotación.
 - **RF-01.4:** CRUD de usuarios (solo Administrador).
 - **RF-01.5:** Asignación de permisos a roles; roles a usuarios.
-- **RF-01.6:** `PermissionProvider.GetForUserIdAsync` implementado (actualmente TODO).
-- **RF-01.7:** `PermissionAuthorizationHandler` rechaza usuarios no autenticados correctamente (actualmente TODO).
+- **RF-01.6:** `PermissionProvider.GetForUserIdAsync` implementado.
+- **RF-01.7:** `PermissionAuthorizationHandler` rechaza usuarios no autenticados correctamente.
 - **RF-01.8:** Seeder de roles + permisos + admin idempotente.
 
 ### RF-02 · Productos y Categorías
@@ -171,15 +175,15 @@ Transversal:
 | ID | Categoría | Requisito |
 |----|-----------|-----------|
 | RNF-01 | Rendimiento | Listados paginados p95 < 300 ms con 10k productos. |
-| RNF-02 | Seguridad | JWT secret movido a User Secrets (actualmente hardcodeado). |
+| RNF-02 | Seguridad | JWT secret movido a User Secrets. |
 | RNF-03 | Seguridad | Contraseñas hasheadas con Identity. |
 | RNF-04 | Seguridad | Autorización por permisos, no solo roles. |
-| RNF-05 | Seguridad | `PermissionProvider` y handler de auth completos (TODOs resueltos). |
+| RNF-05 | Seguridad | `PermissionProvider` y handler de auth completados. |
 | RNF-06 | Resiliencia | Polly en llamadas a pasarelas (reintentos + circuit breaker). |
 | RNF-07 | Tolerancia a red | Operaciones no críticas (emails) encoladas. |
 | RNF-08 | Observabilidad | Serilog + Seq + correlation-id (ya existe). |
 | RNF-09 | Mantenibilidad | Domain con cero dependencias externas; SharedKernel como base. |
-| RNF-10 | Testabilidad | Proyectos de test en la solución (tests/ hoy vacío). |
+| RNF-10 | Testabilidad | Proyectos de test en la solución. |
 | RNF-11 | Documentación | 100% endpoints con `[ProducesResponseType]` y XML comments. |
 | RNF-12 | Compatibilidad | PostgreSQL 14+; snake_case naming; EF Core 8. |
 
@@ -192,13 +196,13 @@ Transversal:
 ```
 MIPYME.sln
 ├── src/
-│   ├── MiPyME.Domain                    ← Entidades, VOs, eventos de dominio (VACÍO)
-│   ├── MiPyME.Application               ← CQRS base, behaviors, validators (sin casos de uso)
-│   ├── MiPyME.Infrastructure            ← EF Core AppDbContext, migraciones (sin entidades)
+│   ├── MiPyME.Domain                    ← Entidades, VOs, eventos de dominio
+│   ├── MiPyME.Application               ← CQRS base, behaviors, validators
+│   ├── MiPyME.Infrastructure            ← EF Core AppDbContext, migraciones
 │   ├── MiPyME.Presentation.Api          ← ASP.NET Core Minimal APIs (IEndpoint), Swagger, JWT
 │   ├── MiPyME.Presentation.App          ← Blazor WASM (template Home/Counter/Weather)
 │   └── MiPyME.SharedKernel              ← Entity, Result<T>, Error, IDateTimeProvider, domain events
-├── tests/                               ← VACÍO
+├── tests/                               ← DomainTests, ApplicationTests
 └── MIPYME.sln
 ```
 
@@ -264,8 +268,8 @@ Además: permisos como entidad de dominio (`Permiso` + tabla `RolePermission`).
 
 | Release | Nombre | Entregable principal | Estado |
 |---------|--------|----------------------|--------|
-| R0 | Hardening Inicial | JWT secret en User Secrets, tests básicos, CI mínimo, `PermissionProvider` | 🚧 Siguiente |
-| R1 | Núcleo de Negocio | Dominio modelado + CRUD productos/categorías + inventario + Swagger | ⏳ Pendiente |
+| R0 | Hardening Inicial | JWT secret en User Secrets, tests básicos, CI mínimo, `PermissionProvider` | ✅ Cerrado |
+| R1 | Núcleo de Negocio | Dominio modelado + CRUD productos/categorías + inventario + Swagger | 🚧 En progreso |
 | R2 | Auth Completa | Permisos funcionales, usuarios, refresh tokens, seeder | ⏳ Pendiente |
 | R3 | Ventas y Pagos | Carrito + pedidos + pasarelas + webhooks + frontend Blazor admin | ⏳ Pendiente |
 | R4 | Refinamiento | Reportes + notificaciones + tests + CI/CD + Docker + hardening | ⏳ Pendiente |

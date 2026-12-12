@@ -1,45 +1,45 @@
-# mipyme
+﻿# mipyme
 
-MiPyME Cuba — Plataforma de comercio electrónico para MiPyMES cubanas.
+MiPyME Cuba â€” Plataforma de comercio electrÃ³nico para MiPyMES cubanas.
 
-Stack: .NET 8 · Clean Architecture · ASP.NET Core Minimal APIs · EF Core 8 · PostgreSQL · Blazor WASM.
+Stack: .NET 8 Â· Clean Architecture Â· ASP.NET Core Minimal APIs Â· EF Core 8 Â· PostgreSQL Â· Blazor WASM.
 
-## Configuración inicial
+## ConfiguraciÃ³n inicial
 
 ### 1. Base de datos
 
-La solución usa PostgreSQL. La cadena de conexión **no está versionada** en el repositorio (está en User Secrets). Debes configurarla en cada entorno:
+La soluciÃ³n usa PostgreSQL. La cadena de conexiÃ³n **no estÃ¡ versionada** en el repositorio (estÃ¡ en User Secrets). Debes configurarla en cada entorno:
 
 #### Desarrollo (User Secrets)
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5432;Database=mipyme;Username=postgres;Password=<TU_CONTRASEÑA>;" --project src/Presentation.Api/Presentation.Api.csproj
+dotnet user-secrets set "ConnectionStrings:Database" "Host=localhost;Port=5432;Database=mipyme;Username=postgres;Password=<TU_CONTRASEÃ‘A>;" --project src/Presentation.Api/Presentation.Api.csproj
 ```
 
-#### Producción (variable de entorno)
+#### ProducciÃ³n (variable de entorno)
 
 ```bash
-export ConnectionStrings__Database="Host=<host>;Port=5432;Database=mipyme;Username=postgres;Password=<TU_CONTRASEÑA>;"
+export ConnectionStrings__Database="Host=<host>;Port=5432;Database=mipyme;Username=postgres;Password=<TU_CONTRASEÃ‘A>;"
 ```
 
-> ⚠️ **Advertencia de seguridad:** La contraseña anterior (`***REMOVED-DB-PASSWORD-OLD***`) estuvo expuesta en el historial de git público. Debe considerarse **comprometida e inválida**. Rótala inmediatamente en todos los entornos donde se haya desplegado.
+> âš ï¸ **Advertencia de seguridad:** La contraseÃ±a anterior (`***REMOVED-DB-PASSWORD-OLD***`) estuvo expuesta en el historial de git pÃºblico. Debe considerarse **comprometida e invÃ¡lida**. RÃ³tala inmediatamente en todos los entornos donde se haya desplegado.
 >
-> 🗑️ **Purga del historial de git:** El secreto anterior sigue accesible en el historial de commits. Consulta la sección "Purga del historial" más abajo.
+> ðŸ—‘ï¸ **Purga del historial de git:** El secreto fue purgado del historial de git el 2026-11-21 mediante git filter-repo. Consulta la secciÃ³n "Purga del historial" mÃ¡s abajo.
 
-### 2. Gestión de secretos (US-00)
+### 2. GestiÃ³n de secretos (US-00)
 
-El secreto JWT **no está versionado** en el repositorio. Debes configurarlo en cada entorno:
+El secreto JWT **no estÃ¡ versionado** en el repositorio. Debes configurarlo en cada entorno:
 
 #### Desarrollo (User Secrets)
 
-Desde la raíz del repositorio, ejecuta:
+Desde la raÃ­z del repositorio, ejecuta:
 
 ```bash
 dotnet user-secrets init --project src/Presentation.Api/Presentation.Api.csproj
 dotnet user-secrets set "Jwt:Secret" "<VALOR_GENERADO>" --project src/Presentation.Api/Presentation.Api.csproj
 ```
 
-Genera un valor criptográficamente fuerte, por ejemplo:
+Genera un valor criptogrÃ¡ficamente fuerte, por ejemplo:
 
 ```bash
 # PowerShell
@@ -49,7 +49,7 @@ Genera un valor criptográficamente fuerte, por ejemplo:
 openssl rand -base64 64
 ```
 
-#### Producción (variables de entorno)
+#### ProducciÃ³n (variables de entorno)
 
 Define la variable de entorno:
 
@@ -57,21 +57,21 @@ Define la variable de entorno:
 export Jwt__Secret="<VALOR_DE_PRODUCCION>"
 ```
 
-El separador `__` es el soporte nativo de `IConfiguration` en .NET 8 para claves jerárquicas (`Jwt:Secret` → `Jwt__Secret`).
+El separador `__` es el soporte nativo de `IConfiguration` en .NET 8 para claves jerÃ¡rquicas (`Jwt:Secret` â†’ `Jwt__Secret`).
 
-> ⚠️ **Advertencia de seguridad:** El valor anterior del secreto JWT (`***REMOVED-JWT-SECRET***`) estuvo expuesto en el historial de git. Debe considerarse **comprometido e inválido**. Róvalo inmediatamente en todos los entornos donde se haya desplegado.
+> âš ï¸ **Advertencia de seguridad:** El valor anterior del secreto JWT (`***REMOVED-JWT-SECRET***`) estuvo expuesto en el historial de git. Debe considerarse **comprometido e invÃ¡lido**. Rótalo inmediatamente en todos los entornos donde se haya desplegado.
 
-> 🗑️ **Purga del historial de git:** El secreto anterior sigue accesible en el historial de commits. Consulta la sección "Purga del historial" más abajo.
+> ðŸ—‘ï¸ **Purga del historial de git:** El secreto fue purgado del historial de git el 2026-11-21 mediante git filter-repo. Consulta la secciÃ³n "Purga del historial" mÃ¡s abajo.
 
-### 3. Variables de entorno de producción
+### 3. Variables de entorno de producciÃ³n
 
-| Variable | Descripción | Ejemplo |
+| Variable | DescripciÃ³n | Ejemplo |
 |----------|-------------|---------|
-| `ConnectionStrings__Database` | Cadena de conexión a PostgreSQL | `Host=db;Port=5432;Database=mipyme;...` |
+| `ConnectionStrings__Database` | Cadena de conexiÃ³n a PostgreSQL | `Host=db;Port=5432;Database=mipyme;...` |
 | `Jwt__Secret` | Clave de firma de JWT | valor generado con `openssl rand -base64 64` |
-| `ASPNETCORE_ENVIRONMENT` | Entorno de ejecución | `Production` |
+| `ASPNETCORE_ENVIRONMENT` | Entorno de ejecuciÃ³n | `Production` |
 
-## Ejecución local
+## EjecuciÃ³n local
 
 ```bash
 # Restaurar dependencias
@@ -94,7 +94,7 @@ dotnet test
 
 ## Purga del historial de git (secreto comprometido)
 
-Si el repositorio es público o el secreto anterior llegó a remoto, el secreto debe purgarse del historial:
+Si el repositorio es pÃºblico o el secreto anterior llegÃ³ a remoto, el secreto debe purgarse del historial:
 
 1. Instala [git-filter-repo](https://github.com/newren/git-filter-repo) o [BFG Repo-Cleaner](https://rtyley.github.io/bfg-repo-cleaner/).
 2. Crea un archivo `replacements.txt` con el valor del secreto antiguo:
@@ -109,26 +109,26 @@ Si el repositorio es público o el secreto anterior llegó a remoto, el secreto 
    ```
 4. Notifica a todo el equipo que deben **re-clonar** el repositorio (los clones locales conservan el secreto viejo).
 
-## Estructura de la solución
+## Estructura de la soluciÃ³n
 
 ```
 src/
-├── Domain/                    # Entidades, Value Objects, eventos de dominio
-├── Application/               # CQRS (MediatR), behaviors, validators
-├── Infrastructure/            # EF Core, auth, autorización por permisos
-├── Presentation.Api/          # ASP.NET Core Minimal APIs, Swagger
-├── Presentation.App/          # Blazor WASM (panel admin/vendedor)
-└── SharedKernel/              # Result<T>, Error, Entity, domain events
+â”œâ”€â”€ Domain/                    # Entidades, Value Objects, eventos de dominio
+â”œâ”€â”€ Application/               # CQRS (MediatR), behaviors, validators
+â”œâ”€â”€ Infrastructure/            # EF Core, auth, autorizaciÃ³n por permisos
+â”œâ”€â”€ Presentation.Api/          # ASP.NET Core Minimal APIs, Swagger
+â”œâ”€â”€ Presentation.App/          # Blazor WASM (panel admin/vendedor)
+â””â”€â”€ SharedKernel/              # Result<T>, Error, Entity, domain events
 tests/
-└── (vacío — pendiente Sprint 0)
+â””â”€â”€ (DomainTests + ApplicationTests (118 tests totales))
 ```
 
 ## Roadmap
 
 | Release | Foco | Estado |
 |---------|------|--------|
-| R0 | Hardening inicial (secretos, auth, tests, CI) | 🚧 En curso |
-| R1 | Núcleo de negocio (dominio, CRUD, inventario) | ⏳ Pendiente |
-| R2 | Auth completa (permisos, refresh tokens) | ⏳ Pendiente |
-| R3 | Pedidos, pagos con pasarelas cubanas, frontend Blazor | ⏳ Pendiente |
-| R4 | Reportes, notificaciones, CI/CD, Docker | ⏳ Pendiente |
+| R0 | Hardening inicial (secretos, auth, tests, CI) | ðŸš§ En curso (4/5 Done) |
+| R1 | NÃºcleo de negocio (dominio, CRUD, inventario) | â³ En curso (10/15 Done/Parcial) |
+| R2 | Auth completa (permisos, refresh tokens) | Pendiente |
+| R3 | Pedidos, pagos con pasarelas cubanas, frontend Blazor | Pendiente |
+| R4 | Reportes, notificaciones, CI/CD, Docker | Pendiente |

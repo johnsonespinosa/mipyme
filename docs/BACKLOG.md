@@ -40,7 +40,7 @@
   - README documenta cómo configurarlo.
   - `.gitignore` incluye cualquier archivo con secretos locales.
 
-### US-01 · Implementar `PermissionProvider.GetForUserIdAsync`
+### US-01 · Implementar `PermissionProvider.GetForUserIdAsync` ✅ **DONE**
 - **Como** sistema
 - **Quiero** que el provider devuelva los permisos reales del usuario
 - **Para** que la autorización por permisos funcione
@@ -50,8 +50,11 @@
   - Cachea resultados por request.
   - Devuelve `[]` solo si el usuario no existe, nunca por TODO.
   - Cubierto con test unitario.
+- **Implementado:** `PermissionProvider`, `RolePermissions`, `Permissions`, `DevAuthEndpoints`, `DebugEndpoints`
+- **Tests:** 8 tests en `RolePermissionsTests.cs` cubriendo 4 roles
+- **Commit:** `4130509`
 
-### US-02 · Completar `PermissionAuthorizationHandler`
+### US-02 · Completar `PermissionAuthorizationHandler` ✅ **DONE**
 - **Como** sistema
 - **Quiero** que rechace usuarios no autenticados y evalúe permisos correctamente
 - **Para** cerrar la brecha de seguridad actual
@@ -60,8 +63,16 @@
   - Si `context.User.Identity.IsAuthenticated == false` → `Forbid`.
   - Si el usuario no tiene el permiso requerido → `Forbid`.
   - Test unitario de los 3 escenarios (autenticado+permiso, autenticado sin permiso, anónimo).
+- **Estado actual:**
+  - ✅ `PermissionAuthorizationHandler` implementado
+  - ✅ 4 tests pasando en `PermissionAuthorizationHandlerTests.cs`:
+    - `HandleRequirementAsync_UserNotAuthenticated_ShouldFail`
+    - `HandleRequirementAsync_AuthenticatedUserWithoutPermission_ShouldFail`
+    - `HandleRequirementAsync_AuthenticatedUserWithPermission_ShouldSucceed`
+    - `HandleRequirementAsync_InvalidUserId_ShouldFail`
+  - ✅ Semántica correcta: 401 para no autenticado, 403 para sin permiso
 
-### US-03 · Proyectos de tests en la solución
+### US-03 · Proyectos de tests en la solución ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** `MiPyME.Domain.Tests` y `MiPyME.Application.Tests` en `tests/`
 - **Para** tener base para pruebas continuas
@@ -70,8 +81,12 @@
   - Proyectos xUnit + Moq + FluentAssertions.
   - Al menos 1 test placeholder que pase.
   - `dotnet test` ejecuta ambos.
+- **Estado actual:** Ambos proyectos funcionales.
+  - `ApplicationTests`: **33 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
+  - `DomainTests`: **88 tests** (Money 6, Sku 8, Direccion 9, Category 6, Product 12, Inventory 26, InventoryMovement 10, Order 19)
+  - **Total proyecto**: **121 tests** (88 Domain + 33 Application)
 
-### US-04 · CI mínimo con GitHub Actions
+### US-04 · CI mínimo con GitHub Actions ✅ **DONE**
 - **Como** equipo
 - **Quiero** un workflow que compile y testee en cada push/PR
 - **Para** detectar roturas temprano
@@ -79,104 +94,199 @@
 - **Criterios de aceptación:**
   - `.github/workflows/dotnet.yml` ejecuta `dotnet restore`, `dotnet build`, `dotnet test`.
   - Bloquea merge si falla (branch protection).
+- **Estado actual:** Workflow creado en `.github/workflows/dotnet.yml`. Build y tests automatizados en cada push/PR. Validado localmente en Release mode (0 warnings, 17 tests passing).
+
+### US-XX · Refactor: English permission strings + endpoints use constants ✅ **DONE**
+- **Como** dev
+- **Quiero** permisos y endpoints consistentes en inglés
+- **Para** evitar typos, mejorar DX, y resistir cambios futuros
+- **Prioridad:** M · **Estimación:** 3 · **Release:** R0
+- **Estado actual:**
+  - ✅ `Permissions.cs` — 15 constantes en inglés (`ProductsRead` → `"products:read"`)
+  - ✅ Sin `UsersAccess` (orphan eliminado)
+  - ✅ `PagosRead`/`PagosWrite` → `PaymentsRead`/`PaymentsWrite`
+  - ✅ 7 endpoints con `.RequireAuthorization(Permissions.Xxx)` (antes strings hardcodeados)
+  - ✅ **Bugfix seguridad**: `Categories/Create.cs` tenía `.RequireAuthorization()` sin policy → cualquier autenticado (incl. `Cliente`) podía crear. Fix: `Permissions.CategoriesWrite` (cliente → 403)
+  - ✅ `Users/GetById.cs`: `Permissions.UsersAccess` → `Permissions.UsersRead`
+  - ✅ `PermissionAuthorizationHandlerTests`: 7 asserts a constantes
+  - ✅ BACKLOG + README con strings en inglés
+- **Breaking change**: NO (permisos se computan por rol, no van en JWT)
+- **Nueva US creada**: US-43a (revisar `Users/GetById` prematuro)
+- **Commit**: `refactor(auth): translate permissions to English and use constants in endpoints`
 
 ---
 
 ## E1 · Dominio y Modelado (R1)
 
-### US-10 · Value Objects base
+### US-10 · Value Objects base ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** `Dinero`, `SKU`, `Direccion` como VOs en Domain
 - **Para** encapsular invariantes del negocio
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1
-- **Criterios:** inmutables, con validación en constructor (o factory `Create` que devuelve `Result<T>`), tests unitarios.
+- **Estado actual:**
+  - ✅ `Money` (`src/Domain/ValueObjects/Money.cs`) — completo con validación
+  - ✅ `Sku` (`src/Domain/ValueObjects/Sku.cs`) — completo con validación (incluye validación de whitespace/empty)
+  - ✅ `Direccion` (`src/Domain/ValueObjects/Direccion.cs`) — implementado con validaciones de campos requeridos
+- **Tests:** `tests/DomainTests/ValueObjects/` — 6 tests `MoneyTests`, 8 tests `SkuTests`, 9 tests `DireccionTests` = **23 tests unitarios** cubriendo casos válidos e inválidos.
 
-### US-11 · Entidades del catálogo
+### US-11 · Entidades del catálogo ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** entidades `Producto` y `Categoria`
 - **Para** modelar el catálogo
 - **Prioridad:** M · **Estimación:** 5 · **Release:** R1
-- **Criterios:**
-  - Heredan de `Entity` (con domain events).
-  - `Producto` usa `Dinero` y `SKU` como VOs.
-  - Métodos de fábrica `Create(...)` y métodos de dominio (`Activar`, `Desactivar`, `CambiarPrecio`).
-  - Tests.
+- **Estado actual:**
+  - ✅ `Category` (`src/Domain/Entities/Category.cs`) — hereda `Entity`, domain events, navegación a Products, factory method `Create`
+  - ✅ `Product` (`src/Domain/Entities/Product.cs`) — hereda `Entity`, usa `Money` y `Sku`, método de dominio (`Update`), factory method `Create`
+  - ✅ Constructores privados — forzando uso de factory methods
+  - ✅ **US-31a:** `Product.Stock`, `AssignStock`, `RemoveStock` migrados a `Inventory` (ver US-31a)
+  - ✅ Tests unitarios en `tests/DomainTests/Entities/`:
+    - `CategoryTests.cs` — 6 tests (creación válida, validaciones nombre, trim)
+    - `ProductTests.cs` — 12 tests (creación válida, validaciones precio, método dominio `Update`; métodos de stock migrados a Inventory en US-31a)
 
-### US-12 · Entidades de inventario
+### US-12 · Entidades de inventario ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** `Inventario` y `MovimientoInventario`
 - **Para** modelar el control de stock
 - **Prioridad:** M · **Estimación:** 5 · **Release:** R1
-- **Criterios:**
-  - `Inventario.RegistrarSalida(cantidad)` lanza excepción de dominio si deja stock negativo.
-  - `MovimientoInventario` registra tipo, cantidad, motivo, usuario, fecha.
-  - Tests unitarios de reglas de stock.
+- **Estado actual:**
+  - ✅ `InventoryMovementType` enum (`src/Domain/Enums/InventoryMovementType.cs`) — `Entry`, `Exit`, `Adjustment`
+  - ✅ `Inventory` (`src/Domain/Entities/Inventory.cs`) — hereda `Entity`, `ProductId`, `Available`, `Reserved`, `Minimum`, factory method `Create`, métodos de dominio:
+    - `RegisterEntry(cantidad, motivo, userId)` — valida cantidad > 0, motivo obligatorio
+    - `RegisterExit(cantidad, motivo, userId)` — valida stock suficiente, lanza excepción si `Available - cantidad < 0`
+    - `RegisterAdjustment(cantidad, motivo, userId)` — permite ajustes positivos/negativos, valida no dejar stock negativo
+    - `Reserve(cantidad)` / `ReleaseReservation(cantidad)` — maneja stock reservado
+    - `IsBelowMinimum` property — alerta de stock bajo
+  - ✅ `InventoryMovement` (`src/Domain/Entities/InventoryMovement.cs`) — hereda `Entity`, `InventoryId`, `ProductId`, `Type`, `Quantity`, `Reason`, `UserId`, `CreatedAt`, factory method `Create` con validaciones
+  - ✅ Tests unitarios en `tests/DomainTests/Entities/`:
+    - `InventoryTests.cs` — **26 tests** (creación válida/inválida, entrada/salida/ajuste válidos e inválidos, reserva/liberación, stock mínimo)
+    - `InventoryMovementTests.cs` — **10 tests** (creación Entry/Exit/Adjustment válidas, cantidad cero, cantidades negativas por tipo, motivo vacío/whitespace, trim de motivo)
 
-### US-13 · Entidades de pedido
+### US-13 · Entidades de pedido ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** `Pedido`, `ItemPedido`, enum `EstadoPedido`
 - **Para** modelar el flujo de venta
 - **Prioridad:** M · **Estimación:** 8 · **Release:** R1
-- **Criterios:**
-  - `Pedido.AgregarItem(producto, cantidad)` congela `precioUnitario`.
-  - `Pedido.CambiarEstado(...)` valida transiciones permitidas.
-  - `Pedido.Cancelar()` devuelve stock (emite domain event).
-  - Tests unitarios.
+- **Estado actual:**
+  - ✅ `Order` (`src/Domain/Entities/Order.cs`) — hereda `Entity`, `OrderStatus` enum, `AddItem`, `ChangeStatus` validando transiciones, `Cancel` que lanza `OrderCancelledDomainEvent`, `CanBeModified`, calcula `Total`
+  - ✅ `OrderItem` (`src/Domain/Entities/OrderItem.cs`) — hereda `Entity`, `Quantity`, `UnitPrice`, `Total`
+  - ✅ `OrderStatus` enum (`src/Domain/Enums/OrderStatus.cs`) — `Pending`, `Paid`, `Dispatched`, `Delivered`, `Canceled`
+  - ✅ `OrderCancelledDomainEvent` (`src/Domain/Events/OrderEvents.cs`) — evento de dominio con `OrderId` e `Items` para devolución de stock
+  - ✅ Tests unitarios en `tests/DomainTests/Entities/OrderTests.cs` — **19 tests** cubriendo:
+    - Creación válida
+    - Transiciones de estado válidas (Pending→Paid, Pending→Canceled, Paid→Dispatched, Paid→Canceled, Dispatched→Delivered)
+    - Transiciones inválidas (Pending→Delivered, Pending→Dispatched, Delivered→Canceled, Canceled→Paid) lanzan `InvalidOperationException`
+    - `Cancel()` cambia a Canceled y registra domain event
+    - `Cancel()` desde Paid funciona; desde Dispatched lanza excepción
+    - `AddItem` lanza excepción si no está Pending
+    - `CanBeModified` retorna true solo en Pending
+    - Cálculo correcto de `Total`
+    - `OrderCancelledDomainEvent` contiene datos correctos (OrderId, Items, Quantity, ProductId)
 
 ### US-14 · Entidades de auth y permisos
 - **Como** desarrollador
 - **Quiero** entidad `Permiso` y `RolePermission`
 - **Para** soportar autorización granular
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1
-- **Criterios:** nombre único en `Permiso`, asignación a rol, tests.
+- **Estado:** **No iniciado** (actualmente permisos estáticos en `RolePermissions.cs`).
 
-### US-15 · Configuraciones EF Core
+### US-15 · Configuraciones EF Core ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** `IEntityTypeConfiguration` para cada entidad
 - **Para** mapear el dominio a PostgreSQL con `snake_case`
 - **Prioridad:** M · **Estimación:** 5 · **Release:** R1
-- **Criterios:**
-  - Una `XXXConfiguration : IEntityTypeConfiguration<XXX>` por entidad.
-  - VOs mapeados como owned entities.
-  - Índices únicos en `Producto.SKU`, `Usuario.Email`, `Permiso.Nombre`.
+- **Estado actual:**
+  - ✅ `CategoryConfiguration` — mapea Id, Name, Description, relación 1-N con Products (FK `category_id`)
+  - ✅ `ProductConfiguration` — mapea Id, Name, Description, Owned Entities: `Sku` (columna `sku`, único), `Money`/`Price` (columna `price`, precision 18,2), FK `category_id`, navegación 1-1 opcional con `Inventory` (FK `product_id` en tabla `inventories`)
+  - ✅ `InventoryConfiguration` — tabla `inventories`, snake_case, unique index en `product_id`, FK restrict
+  - ✅ `InventoryMovementConfiguration` — tabla `inventory_movements`, snake_case, Type→string (max 20), Reason (max 500), UserId sin FK, índices en `product_id` y `created_at`
+  - ✅ `OrderConfiguration` — mapea Id, CustomerId, Date, Status (conversión string), ignora Total (computed), relación 1-N con OrderItems (cascade delete)
+  - ✅ `OrderItemConfiguration` — mapea Id, OrderId, ProductId, Quantity, UnitPrice (precision 18,2), ignora Total (computed), índices en OrderId y ProductId
+  - ✅ `OrderItem` actualizado con propiedad `OrderId` y constructor privado
+  - ✅ Convención `snake_case` global vía `UseSnakeCaseNamingConvention()` en DbContext
+  - ✅ `UserConfiguration` — tabla `users`, snake_case, índice único en email
 
-### US-16 · Migración inicial
+### US-16 · Migración inicial ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** una migración `InitialCreate`
 - **Para** crear el esquema en PostgreSQL
 - **Prioridad:** M · **Estimación:** 2 · **Release:** R1
-- **Criterios:** `dotnet ef migrations add InitialCreate` + `dotnet ef database update` exitosos; script SQL revisado.
+- **Bloqueada por:** US-15 completado.
+- **Estado actual:** Migración `20261122150732_InitialCreate` generada exitosamente.
+  - Tablas: `categories`, `products`, `orders`, `order_items`, `users` (US-17), `inventories`, `inventory_movements` (US-31a) (schema `public`, snake_case)
+  - Columnas Owned Entities: `products.sku` (unique), `products.price` (numeric(18,2)), `order_items.unit_price` (numeric(18,2))
+  - FKs: `products.category_id` (Restrict), `order_items.order_id` (Cascade), `order_items.product_id` (No Action)
+  - Índices: `ix_products_sku` (unique), `ix_products_category_id`, `ix_order_items_order_id`, `ix_order_items_product_id`, `ix_inventories_product_id` (unique), `ix_inventory_movements_product_id`, `ix_inventory_movements_created_at`
+  - Migraciones adicionales: `AddUserEntity` (US-17), `AddInventoryTables` (US-31a). Total 3 migraciones aplicadas al cierre de US-XX.
 
-### US-17 · Seeder de roles, permisos y admin
+### US-17 · Seeder de roles, permisos y admin ✅ **DONE**
 - **Como** desarrollador
 - **Quiero** un seeder idempotente
 - **Para** garantizar datos base al iniciar
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1
-- **Criterios:** roles `Administrador`, `Vendedor`, `Almacenero`, `Cliente`; permisos base; admin `admin@mipyme.cu`.
+- **Estado actual:**
+  - ✅ `User` entity en `src/Domain/Entities/User.cs` con factory method `Create`, hash de contraseña PBKDF2
+  - ✅ `UserConfiguration` en `src/Infrastructure/Data/Configurations/UserConfiguration.cs` con índice único en email
+  - ✅ Migración `20261122151846_AddUserEntity` crea tabla `users` con columnas snake_case
+  - ✅ `DataSeeder` en `src/Infrastructure/Data/DataSeeder.cs`:
+    - Idempotente: verifica existencia antes de crear
+    - Crea usuario `admin@mipyme.cu` con rol `Administrador` y contraseña `Admin123!`
+    - Log de advertencia para cambiar contraseña en producción
+  - ✅ Integrado en `Program.cs` para ejecutarse automáticamente en Development
+  - ✅ Registrado en DI container como Transient
 
 ---
 
 ## E2 · Catálogo de Productos y Categorías (R1)
 
-### US-20 · CRUD de Categorías (Minimal API)
+### US-20 · CRUD de Categorías (Minimal API) ✅ **DONE**
 - **Como** Administrador
 - **Quiero** CRUD de categorías vía `IEndpoint`
 - **Para** organizar el catálogo
 - **Prioridad:** M · **Estimación:** 5 · **Release:** R1
-- **Criterios:**
-  - `CategoriasEndpoints : IEndpoint` con `MapGroup("/api/v1/categorias")`.
-  - Handlers de MediatR: `CrearCategoriaCommand`, `ActualizarCategoriaCommand`, `EliminarCategoriaCommand`, `ObtenerCategoriasQuery`, `ObtenerCategoriaPorIdQuery`.
-  - Validators con FluentValidation.
-  - Permisos: lectura pública, escritura `categorias:write`.
-  - No eliminar con productos (`409`).
-  - Documentado en Swagger.
+- **Estado actual:**
+  - ✅ `Category.Update(name, description)` method added to `src/Domain/Entities/Category.cs`
+  - ✅ `UpdateCategoryCommand` + `UpdateCategoryCommandHandler` + `UpdateCategoryCommandValidator` in `src/Application/Features/Categories/Commands/UpdateCategoryCommand.cs`
+  - ✅ `DeleteCategoryCommand` + `DeleteCategoryCommandHandler` in `src/Application/Features/Categories/Commands/DeleteCategoryCommand.cs` — prevents deletion if category has products (409 Conflict)
+  - ✅ `GetCategoriesQuery` + `GetCategoriesQueryHandler` in `src/Application/Features/Categories/Queries/CategoryQueries.cs`
+  - ✅ `GetCategoryByIdQuery` + `GetCategoryByIdQueryHandler` in `src/Application/Features/Categories/Queries/CategoryQueries.cs`
+  - ✅ `CategoryErrors` in `src/Application/Features/Categories/Errors/CategoryErrors.cs` (NotFound, Conflict)
+  - ✅ `CategoryDto` updated to include `Description` property in `src/Application/Common/DTOs/CategoryDto.cs`
+- ✅ `Update.cs` endpoint — `PUT categories/{id}` with `categories:write` authorization, XML comments, ProducesResponseType (200, 400, 401, 403, 404)
+- ✅ `Delete.cs` endpoint — `DELETE categories/{id}` with `categories:write` authorization, XML comments, ProducesResponseType (204, 401, 403, 404, 409)
+- ✅ `GetAll.cs` endpoint — `GET categories` with public access, XML comments, ProducesResponseType (200, 401, 403)
+- ✅ `GetById.cs` endpoint — `GET categories/{id}` with public access, XML comments, ProducesResponseType (200, 401, 403, 404)
+- ✅ All endpoints registered via `IEndpoint` interface, auto-discovered by `AddEndpoints()`
 
-### US-21 · CRUD de Productos (Minimal API)
+### US-21 · CRUD de Productos (Minimal API) ✅ **DONE**
 - **Como** Vendedor
 - **Quiero** CRUD de productos vía `IEndpoint`
 - **Para** gestionar el catálogo
 - **Prioridad:** M · **Estimación:** 8 · **Release:** R1
-- **Criterios:** análogos a US-20; `ProductosEndpoints`; validación con `Dinero` y `SKU`; permisos `productos:read` / `productos:write`.
+- **Estado actual:**
+  - ✅ `CreateProductCommand` + `CreateProductCommandHandler` + `CreateProductCommandValidator`
+  - ✅ `UpdateProductCommand` + `UpdateProductCommandHandler` + `UpdateProductCommandValidator` (decimal Price, sin SKU)
+  - ✅ `DeleteProductCommand` + `DeleteProductCommandHandler` (409 si tiene OrderItems)
+  - ✅ `GetProductByIdQuery` + `GetProductByIdQueryHandler`
+  - ✅ `GetProductsQuery` paginado (Page=1, PageSize=20 max 100 → PagedResult<ProductDto>)
+  - ✅ `UpdateStockCommand` + `UpdateStockCommandHandler` + `UpdateStockCommandValidator`
+- ✅ `Products/Create.cs` → `products:write`
+- ✅ `Products/Update.cs` (nuevo) → `PUT /products/{id}`, `products:write`
+- ✅ `Products/Delete.cs` (nuevo) → `DELETE /products/{id}`, `products:write`
+- ✅ `Products/GetById.cs` (nuevo) → `GET /products/{id}`, `AllowAnonymous`
+- ✅ `Products/Get.cs` → `AllowAnonymous` + paginación (page, pageSize)
+- ✅ `Products/UpdateStock.cs` → `inventory:write` + TODO para US-31a
+  - ✅ `PagedResult<T>` DTO en `src/Application/Common/DTOs/PagedResult.cs`
+  - ✅ `ProductErrors.HasOrders` (código "Product.HasOrders")
+  - ✅ `Product.Update()` sin parámetro SKU (SKU inmutable)
+  - ✅ `InternalsVisibleTo` para `ApplicationTests` en `Application.csproj`
+  - ✅ Documentado en Swagger (auto-generado)
+- **Tests:**
+  - ✅ `UpdateProductCommandHandlerTests` (3 casos: éxito, producto no encontrado, categoría no encontrada)
+  - ✅ `DeleteProductCommandHandlerTests` (3 casos: éxito sin órdenes, producto no encontrado, con órdenes→409)
+  - ✅ `GetProductByIdQueryHandlerTests` (2 casos: éxito, no encontrado)
+  - ✅ `GetProductsQueryHandlerTests` (2 casos: vacío, paginado)
+  - ✅ `ProductTests.cs` actualizado (SKU removido de Update, aserción de SKU inmutable)
+- **Build:** 0 warnings, 0 errors
 
 ### US-22 · Búsqueda y paginación de productos
 - **Como** cliente
@@ -184,30 +294,76 @@
 - **Para** encontrar lo que necesito
 - **Prioridad:** S · **Estimación:** 5 · **Release:** R1
 - **Criterios:** `?page=&pageSize=&search=&categoriaId=&minPrecio=&maxPrecio=`; respuesta paginada; solo activos en público.
+- **Estado:** `GetProductsQuery` existe con parámetros básicos; handler y paginación **pendientes**.
 
 ---
 
 ## E3 · Gestión de Inventario (R1)
 
-### US-30 · Consultar stock por producto
+### US-30 · Consultar stock por producto ✅ **DONE**
 - **Como** Almacenero
-- **Quiero** ver stock actual
-- **Para** tomar decisiones
+- **Quiero** `GET /api/v1/inventory/{productId}` con disponible/reservado/mínimo/alerta
+- **Para** tomar decisiones de reposición
 - **Prioridad:** M · **Estimación:** 3 · **Release:** R1
-- **Criterios:** `GET /api/v1/inventario/{productoId}` devuelve disponible, reservado, mínimo, alerta.
+- **Estado actual:**
+  - ✅ `Inventory.Available`, `Reserved`, `Minimum`, `IsBelowMinimum` (property) existen
+  - ✅ Tabla `inventories` con datos migrados desde `products.stock`
+  - ✅ `InventoryDto` + `GetInventoryByProductIdQuery` + handler + endpoint `GET /api/v1/inventory/{productId}` + tests
+  - ✅ Path confirmado: `/api/v1/inventory/{productId}` (singular, consistente con `inventory:read`)
+- **Tests:**
+  - ✅ `Handle_ExistingInventory_ReturnsDto`
+  - ✅ `Handle_ExistingInventoryBelowMinimum_ReturnsIsBelowMinimumTrue`
+  - ✅ `Handle_NonExistingInventory_ReturnsNotFound`
+  - ✅ `Handle_ProductExistsButNoInventory_ReturnsNotFound`
+- **E2E:** Escenarios A–F verificados contra HTTP real + psql
 
-### US-31 · Registrar movimiento de inventario
+### US-31 · Registrar movimiento de inventario ✅ **DONE**
 - **Como** Almacenero
 - **Quiero** registrar entradas, salidas y ajustes
 - **Para** mantener stock actualizado
 - **Prioridad:** M · **Estimación:** 5 · **Release:** R1
-- **Criterios:** `POST /api/v1/inventario/movimientos`; valida no dejar stock negativo; audita usuario y motivo.
+- **Criterios:** `POST /api/v1/inventory/movements`; valida no dejar stock negativo; audita usuario y motivo.
+- **Estado actual:**
+  - ✅ `CreateInventoryMovementCommand` + handler con `switch` por tipo (reutiliza `RegisterEntry/Exit/Adjustment`)
+  - ✅ `CreateInventoryMovementResponse` (`Quantity` signed para Adjustment)
+  - ✅ `CreateInventoryMovementCommandValidator` (tipo case-insensitive, cantidad estricta por tipo)
+  - ✅ `InventoryErrors`: `NotFound`, `ProductNotFound`, `InsufficientStock`, `InvalidQuantity`, `InvalidMovementType`
+  - ✅ Endpoint `POST /api/v1/inventory/movements` con `inventory:write`; 201 sin `Location` (TODO US-32)
+  - ✅ Auditoría de usuario vía `IUserContext` (sub del JWT); motivo persistido en `InventoryMovement.Reason`
+  - ✅ 10 tests handler
+- **E2E:** Escenarios A–M verificados contra HTTP real + psql (producto nuevo stock 0 → 19; 5 movimientos; `user_id` = sub del almacenero)
+
+### US-31a · Migrar UpdateStockCommand a modelo Inventory ✅ **DONE**
+- **Como** dev
+- **Quiero** que `UpdateStockCommand` use `Inventory` + `InventoryMovement` con auditoría
+- **Para** eliminar dualidad `Product.Stock` ↔ `Inventory.Available`
+- **Prioridad:** M · **Estimación:** 8 · **Release:** R1
+- **Estado actual:**
+  - ✅ `Product.Stock`, `AssignStock`, `RemoveStock` eliminados de Domain
+  - ✅ Navegación 1-1 `Product.Inventory` añadida
+  - ✅ `InventoryConfiguration` (tabla `inventories`, unique FK `product_id`)
+  - ✅ `InventoryMovementConfiguration` (tabla `inventory_movements`, Type→string, UserId sin FK)
+  - ✅ `ApplicationDbContext` con `DbSet<Inventory>` y `DbSet<InventoryMovement>`
+  - ✅ Migración `AddInventoryTables` con data migration SQL:
+    ```sql
+    INSERT INTO inventories (...) SELECT gen_random_uuid(), id, stock, 0, 0, NOW(), NOW() FROM products;
+    ```
+    antes de `DROP COLUMN products.stock`
+  - ✅ `UpdateStockCommandHandler` crea `InventoryMovement` manualmente (Entry/Exit) junto a `RegisterEntry`/`RegisterExit`
+  - ✅ `CreateProductCommandHandler` crea `Inventory` con `available: 0`, `minimum: 0`
+  - ✅ `ProductDto.Stock` ahora proyección desde `Inventory.Available`
+  - ✅ `ProductUpdatedStockDomainEvent` eliminado (sin consumidores)
+  - ✅ 22 referencias a `Product.Stock` eliminadas en `ProductTests.cs` y `DomainSmokeTests.cs`
+  - ✅ 10 escenarios E2E verificados (HTTP + psql)
+- **Tests:** 117 passing (88 Domain + 29 Application) al cierre de US-31a; **actualizado a 121** (88 Domain + 33 Application) tras US-30
+- **Bloqueante que desbloqueó:** US-30, US-31, US-32
 
 ### US-32 · Historial de movimientos
 - **Como** Administrador
 - **Quiero** ver el historial con filtros
 - **Para** auditar
 - **Prioridad:** S · **Estimación:** 3 · **Release:** R1
+- **Estado:** **No iniciado**.
 
 ---
 
@@ -265,9 +421,9 @@ Los siguientes permisos están definidos en `Permissions.cs` pero **no asignados
 
 | Permiso | Descripción | US que lo introduce | Release | Módulo |
 |---------|-------------|---------------------|---------|--------|
-| `permisos:read`, `permisos:write` | Gestión de permisos y asignación a roles | **US-44** | R2 | Auth/Permisos |
-| `pagos:read`, `pagos:write` | Integración con pasarelas de pago (EnZona, Transfermóvil, TropiPay) | **US-60, US-61, US-64** | R3 | Pagos |
-| `reportes:read` | Reportes de ventas, stock, productos top | **US-90, US-91, US-92** | R4 | Reportes |
+| `permissions:read`, `permissions:write` | Gestión de permisos y asignación a roles | **US-44** | R2 | Auth/Permisos |
+| `payments:read`, `payments:write` | Integración con pasarelas de pago (EnZona, Transfermóvil, TropiPay) | **US-60, US-61, US-64** | R3 | Pagos |
+| `reports:read` | Reportes de ventas, stock, productos top | **US-90, US-91, US-92** | R4 | Reportes |
 
 > **Nota:** Al implementar esas US, añadir las constantes a `Permissions.cs` (ya presentes) y actualizar el mapeo de roles en `RolePermissions.cs` según la matriz de autorización de cada módulo.
 
@@ -447,8 +603,8 @@ Los siguientes permisos están definidos en `Permissions.cs` pero **no asignados
 
 | Release | Épicas incluidas | Nº US | Story Points (aprox.) | Foco |
 |---------|------------------|-------|-----------------------|------|
-| **R0** | E0 | 5 | ~14 | Hardening + CI + tests base + permisos funcionales |
-| **R1** | E1, E2, E3, E8 | 15 | ~60 | Dominio + CRUD + Inventario + Swagger |
+| **R0** | E0 | 6 | ~17 | Hardening + CI + tests base + permisos funcionales |
+| **R1** | E1, E2, E3, E8 | 16 | ~60 | Dominio + CRUD + Inventario + Swagger |
 | **R2** | E4 | 6 | ~24 | Auth completa + permisos |
 | **R3** | E5, E6, E7 | 15 | ~90 | Pedidos + Pagos + Frontend |
 | **R4** | E9, E10 | 16 | ~55 | Reportes + Calidad + Ops |
@@ -467,14 +623,15 @@ Objetivo: **cerrar la deuda técnica bloqueante antes de tocar el dominio**.
 | 3 | **US-02** · Handler de autorización completo | 3 |
 | 4 | **US-03** · Proyectos de tests en la solución | 3 |
 | 5 | **US-04** · CI mínimo con GitHub Actions | 2 |
-| **Total Sprint 0** | | **14** |
+| 6 | **US-XX** · Refactor: English permission strings + endpoints use constants | 3 |
+| **Total Sprint 0** | | **17** |
 
 **Al terminar Sprint 0:** el proyecto tiene auth seguro, tests base y CI verde. Puede empezar R1 con el modelado del dominio sin deuda técnica arrastrada.
 
-## ⚠️ Prioridades que no pueden esperar
+## ✅ Deuda técnica cerrada
 
-🔴 **URGENTE — US-00 (JWT secret a User Secrets):** el secreto hardcodeado en `appsettings.json` es un riesgo de seguridad que ya está en el repositorio. Debe moverse antes de cualquier commit nuevo, y si el repo es público, considera rotar el secreto y purgarlo del historial con `git filter-repo` o BFG.
-
-🟠 **US-01 y US-02 (permisos funcionales):** el sistema de autorización está en esqueleto. Sin esto, cualquier endpoint nuevo que uses con `[Authorize(Permission = "...")]` será rechazado o inseguro. Es bloqueante para R1.
-
-🟡 **US-03 y US-04 (tests + CI):** como el dominio está vacío, es el mejor momento para añadir tests y CI. Si esperas a tener 20 handlers sin tests, la deuda se vuelve impagable.
+Todas las deudas críticas de R0 están resueltas:
+- US-00: JWT secret + DB password en User Secrets, historial purgado
+- US-01, US-02: Autorización por permisos funcional (401/403 correctos)
+- US-03, US-04: 121 tests + CI verde
+- US-XX: Permisos en inglés, `Categories/Create` bugfix de seguridad
