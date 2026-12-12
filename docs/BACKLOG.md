@@ -29,7 +29,7 @@
 |---------|--------|
 | **R0** | ✅ 100% (hardening) |
 | **R1** | 🟢 16/16 funcional · deuda cosmética documentada (US-31b y US-81a cerradas; US-14, US-22, US-80/82 pendientes) |
-| **R2** | 🚧 En curso — R2a (US-40 ✅; siguiente US-40a, luego US-41, US-42) |
+| **R2** | 🚧 En curso — R2a (US-40, US-40b y US-40g ✅; siguiente US-40h, luego US-40a, US-41, US-42) |
 | **R3** | ⏳ Pendiente |
 | **R4** | ⏳ Pendiente |
 
@@ -92,9 +92,9 @@
   - Al menos 1 test placeholder que pase.
   - `dotnet test` ejecuta ambos.
 - **Estado actual:** Ambos proyectos funcionales.
-  - `ApplicationTests`: **71 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
+  - `ApplicationTests`: **76 tests** (verificar con `dotnet test --list-tests` para desglose por archivo)
   - `DomainTests`: **88 tests** (Money 6, Sku 8, Direccion 9, Category 6, Product 12, Inventory 26, InventoryMovement 10, Order 19)
-  - **Total proyecto**: **159 tests** (88 Domain + 71 Application)
+  - **Total proyecto**: **164 tests** (88 Domain + 76 Application)
 
 ### US-04 · CI mínimo con GitHub Actions ✅ **DONE**
 - **Como** equipo
@@ -423,10 +423,42 @@
   - `ErrorType.Unauthorized`/`Forbidden` + `Error.Unauthorized/Forbidden`; `CustomResults` mapea 401/403.
   - `ITokenProvider.Create` devuelve `AccessTokenResult(Token, ExpiresAt)`.
   - `POST /api/v1/users/login` queda deprecado con **410 Gone** (se elimina en US-40a).
-  - Comentario Camino B en `PermissionProvider` (roles desde `ClaimTypes.Role`; Identity solo en US-40b).
+  - Comentario Camino B en `PermissionProvider` (roles desde `ClaimTypes.Role`; Identity solo si se adopta en el futuro).
   - Camino B confirmado: se mantienen `User`, `IPasswordHasher` PBKDF2 y `ITokenProvider` custom.
 - **Tests:** 5 handler + 2 `PasswordHasher` + 3 `TokenProvider` + 2 integración (`WebApplicationFactory` + EF InMemory) = **12 nuevos**.
-- **E2E:** Escenarios A–I contra HTTP real + psql, 0 fallos. D documentado: `POST /api/v1/products` devuelve **200**, no 201 (contrato preexistente, no se cambió).
+- **E2E:** Escenarios A–I contra HTTP real + psql, 0 fallos. D detectó que `POST /api/v1/products` devolvía **200**; corregido después en **US-40b**.
+
+### US-40b · 201 + Location on products/categories create ✅ **DONE**
+- **Release:** R2a · **Estimación:** 2
+- **Criterios cumplidos:**
+  - `POST /api/v1/products` → **201 Created** + `Location: /api/v1/products/{id}` + body `"id"`.
+  - `POST /api/v1/categories` → **201 Created** + `Location: /api/v1/categories/{id}` + body `"id"`.
+  - `.Produces<Guid>(201)` y `.ProducesProblem(400/401/403)` en ambos.
+  - 4 tests de integración: 201 + Location + round-trip y 403 para rol Cliente.
+- **E2E:** A–I, 0 fallos (Location exacto y navegable en A/B y C/D).
+- **Nota:** validación de `categoryId` (404) → US-40g; SKU único (409) → US-40h.
+
+### US-40g · Validate categoryId in CreateProductCommand ✅ **DONE**
+- **Release:** R2a · **Estimación:** 1
+- **Criterios cumplidos:**
+  - `CreateProductCommandHandler` valida `Categories.AnyAsync` **antes** de `Product.Create` (fail fast).
+  - Categoría inexistente → **404 `Categories.NotFound`** (mismo código que `UpdateProductCommand`).
+  - `.ProducesProblem(404)` en `POST /api/v1/products` (solo para `categoryId` inexistente).
+  - Test handler: `Handle_MissingCategory_ReturnsNotFound_NoProductCreated` (asserts `Products.Count == 0` y `Inventories.Count == 0`).
+  - **E2E I:** 500 → **404**.
+
+### US-40h · Validate SKU uniqueness in CreateProductCommand
+- **Prioridad:** S · **Estimación:** 1 · **Release:** R2a (siguiente)
+- **Contexto:** `Product.Sku` es único en DB (`ix_products_sku`). `ProductErrors.SkuAlreadyExists` **no existe** (verificado). POST con SKU existente → 500 por unique violation.
+- **Criterios:**
+  - Crear `ProductErrors.SkuAlreadyExists` (`Error.Conflict`, 409).
+  - `CreateProductCommandHandler` valida `Products.AnyAsync(p => p.Sku.Value == command.Sku)`.
+  - `.ProducesProblem(409)` en `Products/Create.cs`.
+  - Test handler + E2E: SKU duplicado → 409 (no 500).
+
+### US-40i · Validate category name uniqueness (evaluar)
+- **Prioridad:** C · **Release:** R3
+- **Contexto:** verificar si `categories.name` tiene unique index. Si sí, mismo patrón que US-40h.
 
 ### US-40a · Eliminar endpoint dev-login al implementar login real
 - **Como** desarrollador
