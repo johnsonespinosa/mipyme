@@ -37,8 +37,9 @@ internal sealed class Create : IEndpoint
             .WithName("CreateProduct")
             .RequireAuthorization(Permissions.ProductsWrite)
             .Produces<Guid>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status400BadRequest)       // validación de campos
             .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status403Forbidden);
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);        // categoryId no existe
     }
 }

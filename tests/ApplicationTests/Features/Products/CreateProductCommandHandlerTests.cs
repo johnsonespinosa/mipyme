@@ -57,4 +57,28 @@ public class CreateProductCommandHandlerTests : IDisposable
         inventory!.ProductId.Should().Be(product.Id);
         inventory.Available.Should().Be(0);
     }
+
+    [Fact]
+    public async Task Handle_MissingCategory_ReturnsNotFound_NoProductCreated()
+    {
+        // Arrange — DB sin categorías
+        var handler = new CreateProductCommandHandler(_context);
+        var command = new CreateProductCommand(
+            Guid.NewGuid(),
+            "Orphan Product",
+            "Desc",
+            99.99m,
+            "ORPHAN-001");
+
+        // Act
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert — doble verificación
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Categories.NotFound");
+
+        // DEFENSA: verificar que no se creó producto ni inventory
+        (await _context.Products.CountAsync()).Should().Be(0);
+        (await _context.Inventories.CountAsync()).Should().Be(0);
+    }
 }
