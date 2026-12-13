@@ -50,6 +50,74 @@ public class CreateProductEndpointIntegrationTests : IClassFixture<LoginWebAppli
     }
 
     [Fact]
+    public async Task CreateProduct_DuplicateSku_Returns409()
+    {
+        const string email = "admin-products-duplicate@mipyme.cu";
+        await _factory.SeedUserAsync(email, "Admin123!", "Administrador");
+        var token = await LoginAsync(email);
+
+        var categoryId = await CreateCategoryAsync(token);
+        const string sku = "DUPLICATE-SKU-001";
+
+        // First create
+        var firstResponse = await PostJsonAsync("/api/v1/products", new
+        {
+            categoryId,
+            name = "First Product",
+            description = "Test",
+            price = 10m,
+            sku
+        }, token);
+
+        firstResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        // Duplicate SKU
+        var secondResponse = await PostJsonAsync("/api/v1/products", new
+        {
+            categoryId,
+            name = "Second Product",
+            description = "Test",
+            price = 20m,
+            sku
+        }, token);
+
+        secondResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        var problem = await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("title").GetString().Should().Be("Product.SkuAlreadyExists");
+        problem.GetProperty("detail").GetString().Should().Be($"A product with SKU '{sku}' already exists.");
+    }
+
+    [Fact]
+    public async Task CreateProduct_EmptySku_Returns400()
+    {
+        const string email = "admin-products-empty-sku@mipyme.cu";
+        await _factory.SeedUserAsync(email, "Admin123!", "Administrador");
+        var token = await LoginAsync(email);
+
+        var categoryId = await CreateCategoryAsync(token);
+
+        var response = await PostJsonAsync("/api/v1/products", new
+        {
+            categoryId,
+            name = "Product Without SKU",
+            description = "Test",
+            price = 10m,
+            sku = ""
+        }, token);
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        problem.GetProperty("title").GetString().Should().Be("Validation.General");
+
+        // errors array exists
+        var errors = problem.GetProperty("errors");
+        errors.ValueKind.Should().Be(JsonValueKind.Array);
+        errors.GetArrayLength().Should().BeGreaterThan(0);
+    }
+
+    [Fact]
     public async Task CreateProduct_WithCliente_Returns403()
     {
         const string email = "cliente-products-403@mipyme.cu";
