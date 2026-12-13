@@ -1,6 +1,7 @@
 using Application.Common.Data;
 using Application.Common.Messaging;
 using Application.Features.Categories.Errors;
+using Application.Features.Products.Errors;
 using Domain.Entities;
 using Domain.Events;
 using Domain.ValueObjects;
@@ -29,7 +30,16 @@ internal sealed class CreateProductCommandHandler(IApplicationDbContext context)
             return Result.Failure<Guid>(CategoryErrors.NotFound(command.CategoryId));
         }
 
-        // 2. Crear producto (el validador ya validó Name, Price, Sku format)
+        // 2. Validar SKU único (evita 500 por unique index violation)
+        var skuExists = await context.Products
+            .AnyAsync(p => p.Sku.Value == command.Sku, cancellationToken);
+
+        if (skuExists)
+        {
+            return Result.Failure<Guid>(ProductErrors.SkuAlreadyExists(command.Sku!));
+        }
+
+        // 3. Crear producto (el validador ya validó Name, Price, Sku format)
         var product = Product.Create(
             command.CategoryId,
             command.Name,
@@ -39,13 +49,13 @@ internal sealed class CreateProductCommandHandler(IApplicationDbContext context)
 
         product.Raise(new ProductCreatedDomainEvent(product.Id));
 
-        // 3. Crear inventory
+        // 4. Crear inventory
         await context.Products.AddAsync(product, cancellationToken);
 
         var inventory = Domain.Entities.Inventory.Create(product.Id, initialAvailable: 0, minimum: 0);
         await context.Inventories.AddAsync(inventory, cancellationToken);
 
-        // 4. Persistir
+        // 5. Persistir
         await context.SaveChangesAsync(cancellationToken);
 
         return Result.Success(product.Id);

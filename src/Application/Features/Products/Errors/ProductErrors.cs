@@ -23,4 +23,8 @@ public static class ProductErrors
     public static Error InsufficientStock(int available, int requested) => Error.Conflict(
         "Product.InsufficientStock",
         $"Stock insuficiente. Disponible: {available}, Solicitado: {requested}.");
+
+    public static Error SkuAlreadyExists(string sku) => Error.Conflict(
+        "Product.SkuAlreadyExists",
+        $"A product with SKU '{sku}' already exists.");
 }

@@ -1,5 +1,7 @@
 using Application.Features.Products.Commands;
+using Application.Features.Products.Errors;
 using Domain.Entities;
+using Domain.Events;
 using Domain.ValueObjects;
 using FluentAssertions;
 using Infrastructure.Data;
@@ -80,5 +82,47 @@ public class CreateProductCommandHandlerTests : IDisposable
         // DEFENSA: verificar que no se creó producto ni inventory
         (await _context.Products.CountAsync()).Should().Be(0);
         (await _context.Inventories.CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Handle_DuplicateSku_ReturnsConflict_NoProductOrInventoryCreated()
+    {
+        // Arrange — producto existente con SKU
+        var categoryId = Guid.NewGuid();
+        var category = Category.Create("Cat", "Desc");
+        typeof(Category).GetProperty("Id")!.SetValue(category, categoryId);
+        _context.Categories.Add(category);
+
+        var existingProduct = Product.Create(categoryId, "Existing", "Desc", new Money(10m), new Sku("DUP-SKU"));
+        existingProduct.Raise(new ProductCreatedDomainEvent(existingProduct.Id));
+        _context.Products.Add(existingProduct);
+
+        var existingInventory = Domain.Entities.Inventory.Create(existingProduct.Id, 0, 0);
+        _context.Inventories.Add(existingInventory);
+
+        await _context.SaveChangesAsync();
+
+        var productCountBefore = await _context.Products.CountAsync();
+        var inventoryCountBefore = await _context.Inventories.CountAsync();
+
+        var handler = new CreateProductCommandHandler(_context);
+        var command = new CreateProductCommand(
+            categoryId,
+            "Duplicate Product",
+            "Desc",
+            20m,
+            "DUP-SKU"); // mismo SKU
+
+        // Act
+        var result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Product.SkuAlreadyExists");
+        result.Error.Description.Should().Be("A product with SKU 'DUP-SKU' already exists.");
+
+        // Paridad antes/después — no se creó nada nuevo
+        (await _context.Products.CountAsync()).Should().Be(productCountBefore);
+        (await _context.Inventories.CountAsync()).Should().Be(inventoryCountBefore);
     }
 }

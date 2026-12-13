@@ -40,6 +40,7 @@ internal sealed class Create : IEndpoint
             .ProducesProblem(StatusCodes.Status400BadRequest)       // validación de campos
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);        // categoryId no existe
+            .ProducesProblem(StatusCodes.Status404NotFound)         // categoryId no existe
+            .ProducesProblem(StatusCodes.Status409Conflict);        // SKU duplicado
     }
 }
