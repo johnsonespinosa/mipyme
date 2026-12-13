@@ -35,26 +35,34 @@ public sealed class DataSeeder(ApplicationDbContext dbContext, IPasswordHasher p
         const string adminEmail = "admin@mipyme.cu";
         const string adminRole = "Administrador";
 
-        var existingUser = await dbContext.Users
+        var existingAdmin = await dbContext.Users
             .FirstOrDefaultAsync(user => user.Email == adminEmail, cancellationToken);
 
-        if (existingUser != null)
+        if (existingAdmin is not null)
         {
-            logger.LogInformation("Usuario administrador '{Email}' ya existe", adminEmail);
+            var isLegacyHash = existingAdmin.PasswordHash.Length == 64 
+                               && !existingAdmin.PasswordHash.Contains('-');
+            if (isLegacyHash)
+            {
+                var newHash = passwordHasher.HashPassword("Admin123!");
+                existingAdmin.UpdatePasswordHash(newHash);
+                await dbContext.SaveChangesAsync(cancellationToken);
+                logger.LogWarning(
+                    "Migrated legacy SHA-256 admin hash to PBKDF2 for '{Email}'. " +
+                    "Dev DB pre-US-17 detected. Password unchanged (Admin123!).",
+                    adminEmail);
+            }
             return;
         }
 
-        // Contraseña por defecto: Admin123! (debe cambiarse en producción)
-        const string defaultPassword = "Admin123!";
-        var passwordHash = passwordHasher.HashPassword(defaultPassword);
+        var admin = User.Create(adminEmail, passwordHasher.HashPassword("Admin123!"), adminRole);
 
-        var adminUser = User.Create(adminEmail, passwordHash, adminRole);
-
-        dbContext.Users.Add(adminUser);
+        dbContext.Users.Add(admin);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        logger.LogInformation("Usuario administrador creado: {Email} (contraseña por defecto: {Password})",
-            adminEmail, defaultPassword);
-        logger.LogWarning("⚠️ IMPORTANTE: Cambiar la contraseña por defecto del administrador en producción");
+        logger.LogInformation(
+            "Default admin user created: {Email}. Password must be changed on first login. " +
+            "See README for credentials.",
+            adminEmail);
     }
 }

@@ -45,4 +45,11 @@ public class User : Entity
     {
         IsActive = false;
     }
+
+    public void UpdatePasswordHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+            throw new ArgumentException("Password hash no puede estar vacío.", nameof(passwordHash));
+        PasswordHash = passwordHash;
+    }
 }

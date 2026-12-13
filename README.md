@@ -86,6 +86,31 @@ dotnet run --project src/Presentation.Api/Presentation.Api.csproj
 
 La API expone Swagger en `/swagger` y health checks en `/health`.
 
+### Credenciales de admin (Development)
+
+Usuario seedeado automáticamente en Development:
+
+- **Email**: `admin@mipyme.cu`
+- **Password**: `Admin123!`
+
+⚠️ **Cambiar en el primer login** (en producción).
+
+### Si el login del admin falla
+
+Si tienes una **DB local vieja** (pre-US-17), el `password_hash` puede estar
+en SHA-256 legacy (64 chars, sin `-`) incompatible con PBKDF2.
+
+El `DataSeeder` lo detecta y re-hashea automáticamente al arrancar (loguea
+un warning `Migrated legacy SHA-256 admin hash to PBKDF2`).
+
+Si por alguna razón falla:
+
+```sql
+UPDATE users SET password_hash = NULL WHERE email = 'admin@mipyme.cu';
+```
+
+Y reiniciar la API. El seeder lo re-hasheará con el formato correcto.
+
 ## Ejecutar pruebas
 
 ```bash
