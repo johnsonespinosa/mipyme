@@ -447,16 +447,43 @@
   - Test handler: `Handle_MissingCategory_ReturnsNotFound_NoProductCreated` (asserts `Products.Count == 0` y `Inventories.Count == 0`).
   - **E2E I:** 500 → **404**.
 
-### US-40h · Validate SKU uniqueness in CreateProductCommand
-- **Prioridad:** S · **Estimación:** 1 · **Release:** R2a (siguiente)
+### US-40h · Validate SKU uniqueness in CreateProductCommand ✅ **DONE**
+- **Prioridad:** S · **Estimación:** 1 · **Release:** R2a
 - **Contexto:** `Product.Sku` es único en DB (`ix_products_sku`). `ProductErrors.SkuAlreadyExists` **no existe** (verificado). POST con SKU existente → 500 por unique violation.
-- **Criterios:**
-  - Crear `ProductErrors.SkuAlreadyExists` (`Error.Conflict`, 409).
-  - `CreateProductCommandHandler` valida `Products.AnyAsync(p => p.Sku.Value == command.Sku)`.
-  - `.ProducesProblem(409)` en `Products/Create.cs`.
-  - Test handler + E2E: SKU duplicado → 409 (no 500).
+- **Criterios cumplidos:**
+  - ✅ Crear `ProductErrors.SkuAlreadyExists` (`Error.Conflict`, 409) — factory method en inglés con `string sku`.
+  - ✅ `CreateProductCommandHandler` valida `Products.AnyAsync(p => p.Sku.Value == command.Sku)` tras `categoryId` check.
+  - ✅ `.ProducesProblem(409)` en `Products/Create.cs` para OpenAPI/Swagger.
+  - ✅ Test handler: `Handle_DuplicateSku_ReturnsConflict_NoProductOrInventoryCreated` con paridad antes/después.
+  - ✅ E2E: `CreateProduct_DuplicateSku_Returns409`, `CreateProduct_EmptySku_Returns400`, Swagger verifica 409.
+  - ✅ Commit atómico: `feat(US-40h)` + `test(US-40h)`.
+  - **Backlog:** US-40j (Sku non-nullable), US-40k (ProductErrors English normalization).
 
 ### US-40i · Validate category name uniqueness (evaluar)
+- **Prioridad:** C · **Release:** R3
+- **Contexto:** verificar si `categories.name` tiene unique index. Si sí, mismo patrón que US-40h.
+
+### US-40j · Make Sku non-nullable in CreateProductCommand
+- **Prioridad:** S · **Estimación:** 1 · **Release:** R2a
+- **Contexto:** `CreateProductCommand.Sku` es `string?` pero el validator exige `NotEmpty()`. El constructor de `Sku` VO lanza si es null/empty. Cambiar a `string` (non-nullable) elimina el `!` en el handler y alinea comando/validación/VO.
+- **Criterios:**
+  - `CreateProductCommand.Sku` → `string` (non-nullable).
+  - `CreateProductCommandValidator`: `RuleFor(x => x.Sku).NotEmpty()` se mantiene.
+  - Handler: `new Sku(command.Sku)` sin null-forgiving.
+  - Tests actualizados.
+- **Bloqueante:** Ninguno, refactor interno.
+
+### US-40k · Normalize ProductErrors messages to English
+- **Prioridad:** C · **Estimación:** 2 · **Release:** R3
+- **Contexto:** `ProductErrors` mezcla inglés (`Products.NotFound`) y español (`Product.HasOrders`, `Product.InvalidQuantity`, `Product.InsufficientStock`, `Product.InventoryNotFound`). Nuevo `Product.SkuAlreadyExists` está en inglés (consistente con US-40, US-40g, US-40h).
+- **Fix:** unificar todos los `detail` a inglés. Códigos de error **sin cambio** (breaking).
+- **Criterios:**
+  - `Product.HasOrders` → "The product with Id = '{productId}' has associated orders and cannot be deleted."
+  - `Product.InvalidQuantity` → "Quantity cannot be zero."
+  - `Product.InsufficientStock` → "Insufficient stock. Available: {available}, Requested: {requested}."
+  - `Product.InventoryNotFound` → "The product with Id = '{productId}' has no associated inventory."
+  - Tests que assertean sobre `detail` actualizados.
+- **Riesgo:** Bajo (solo mensajes, códigos estables).
 - **Prioridad:** C · **Release:** R3
 - **Contexto:** verificar si `categories.name` tiene unique index. Si sí, mismo patrón que US-40h.
 
